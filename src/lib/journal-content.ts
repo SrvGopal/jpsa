@@ -227,6 +227,13 @@ export const editorialBoard = {
       institution:"Maulana Azad National Institute of Technology (MANIT), Bhopal, India",
       country:"",
     },
+    {
+      name:"Dr. Eswara Krishna Mussada",
+      designation:"Associate Professor",
+      department:"Amity Institute of Technology",
+      institution:"Amity University Uttar Pradesh, Noida, India",
+      country:""
+    },
     { name: "Dr. R.K. Mishra", country: "India" },
     { name: "Dr. S.P. Mishra", country: "India" },
   ],
