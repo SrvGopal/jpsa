@@ -1,367 +1,447 @@
 
-import Image from "next/image";
 import Link from "next/link";
 
 import ArticleCard from "@/components/ArticleCard";
 import { prisma } from "@/lib/prisma";
 import { journal, researchAreas } from "@/config/journal";
+import MajorIndexingStrip from "@/components/HomeAnnouncementTicker";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const records = await prisma.article.findMany({
-    where: { status: "PUBLISHED" },
-    orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
-    take: 5,
-  });
-  const articles = records.map((article) => ({
-    slug: article.slug,
-    type: article.type,
-    title: article.title,
-    authors: article.authors.split(";").map((author) => author.trim()).filter(Boolean),
-    abstract: article.abstract,
-    keywords: article.keywords.split(",").map((keyword) => keyword.trim()).filter(Boolean),
-    volume: article.volume,
-    issue: article.issue,
-    year: article.year,
-    published: article.publishedAt?.toISOString() ?? "",
-    doi: article.doi ?? undefined,
-    pdfUrl: article.pdfUrl ?? undefined,
-  }));
 
-  return (
-    <>
-      {/* JOURNAL HERO */}
 
-      <section className="hero">
-        <div className="container hero-grid">
-          <div>
-            <div className="eyebrow">
-              {journal.name}
-            </div>
+    const records = await prisma.article.findMany({
+        where: { status: "PUBLISHED" },
+        orderBy: [
+            { publishedAt: "desc" },
+            { createdAt: "desc" },
+        ],
+        take: 5,
+    });
 
-            <h1>
-              Advancing knowledge across science, engineering and technology.
-            </h1>
+    const articles = records.map((article) => ({
+        slug: article.slug,
+        type: article.type,
+        title: article.title,
+        authors: article.authors
+            .split(";")
+            .map((author) => author.trim())
+            .filter(Boolean),
+        abstract: article.abstract,
+        keywords: article.keywords
+            .split(",")
+            .map((keyword) => keyword.trim())
+            .filter(Boolean),
+        volume: article.volume,
+        issue: article.issue,
+        year: article.year,
+        published: article.publishedAt?.toISOString() ?? "",
+        doi: article.doi ?? undefined,
+        pdfUrl: article.pdfUrl ?? undefined,
+    }));
 
-            <p className="hero-copy">
-              {journal.description}
-              {" "}JPSTA provides a scholarly platform for research,
-              scientific communication and the dissemination of
-              developments across its approved interdisciplinary fields.
-            </p>
+    return (
+        <>
 
-            <div className="actions">
-              <Link
-                href="/articles"
-                className="button button-dark"
-              >
-                Explore Publications
-              </Link>
+            {/* JOURNAL HERO */}
 
-              <Link
-                href="/authors/guidelines"
-                className="button button-light"
-              >
-                Information for Authors
-              </Link>
-            </div>
+            <section className="hero">
+                <div className="container hero-grid">
+                    {/* HERO CONTENT */}
 
-            <p className="article-meta">
-              Journal status: {journal.publicationStatus}
-            </p>
-          </div>
+                    <div>
+                        <div className="eyebrow">
+                            {journal.name}
+                        </div>
 
-          <div className="hero-panel">
-            <Image
-              src="/logo/jpsa-emblem.png"
-              alt="JPSTA journal emblem"
-              width={220}
-              height={220}
-              className="hero-logo"
-              priority
-            />
+                        <h1>
+                            Advancing knowledge across science, engineering and technology.
+                        </h1>
 
-            <strong>
-              {journal.shortName}
-            </strong>
+                        <p className="hero-copy">
+                            {journal.description}
+                            {" "}
+                            JPSTA provides a scholarly platform for research,
+                            scientific communication and the dissemination of
+                            developments across its approved interdisciplinary fields.
+                        </p>
 
-            <p>
-              {journal.name}
-            </p>
+                        <div className="actions">
+                            <Link
+                                href="/articles"
+                                className="button button-dark"
+                            >
+                                Explore Publications
+                            </Link>
 
-            <p>
-              Research · Scientific Integrity · Knowledge
-            </p>
-          </div>
-        </div>
-      </section>
+                            <Link
+                                href="/authors/guidelines"
+                                className="button button-light"
+                            >
+                                Information for Authors
+                            </Link>
+                        </div>
 
-      {/* JOURNAL INFORMATION */}
+                        <p className="article-meta">
+                            Journal status: {journal.publicationStatus}
+                        </p>
 
-      <section className="journal-strip">
-        <div className="container strip-grid">
-          <div>
-            <span>Publication frequency</span>
-            <strong>{journal.publicationFrequency}</strong>
-          </div>
+                        <div className="apc-banner">
+                            <div className="apc-banner-icon">
+                                ✓
+                            </div>
 
-          <div>
-            <span>Access model</span>
-            <strong>{journal.accessModel}</strong>
-          </div>
+                            <div className="apc-banner-content">
+        <span className="apc-banner-label">
+            AUTHOR BENEFIT
+        </span>
 
-          <div>
-            <span>Journal status</span>
-            <strong>{journal.publicationStatus}</strong>
-          </div>
+                                <h3>
+                                    NO ARTICLE PROCESSING CHARGE
+                                </h3>
 
-          <div>
-            <span>ISSN / e-ISSN</span>
-            <strong>
-              {journal.issn || journal.eIssn
-                ? [journal.issn, journal.eIssn]
-                    .filter(Boolean)
-                    .join(" / ")
-                : "Not yet assigned"}
-            </strong>
-          </div>
-        </div>
-      </section>
+                                <p>
+                                    Publish your research without any publication fee.
+                                </p>
+                            </div>
+                        </div>
 
-      {/* LATEST PUBLICATIONS */}
+                    </div>
 
-      <section className="section">
-        <div className="container">
-          <div className="section-heading">
-            <div>
-              <div className="eyebrow">
-                SCHOLARLY RECORD
-              </div>
+                    {/* JOURNAL SIDEBAR */}
 
-              <h2>Published research</h2>
-            </div>
+                    <aside className="hero-sidebar">
+                        {/* CALL FOR PAPERS */}
 
-            <Link
-              className="text-link"
-              href="/articles"
-            >
-              Browse publications →
-            </Link>
-          </div>
 
-          {articles.length > 0 ? (
-            <div className="article-list">
-              {articles.slice(0, 5).map((article) => (
-                <ArticleCard
-                  key={article.slug}
-                  article={article}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="empty-state">
-              <div className="eyebrow">
-                PUBLICATION RECORD
-              </div>
 
-              <h3>No articles published yet</h3>
+                        {/* EDITORIAL BOARD */}
 
-              <p>
-                The JPSTA publication archive is being prepared.
-                Published research and its associated bibliographic
-                records will appear here when available.
-              </p>
+                        <section className="sidebar-section">
+                            <h2 className="sidebar-heading">
+                                Editorial Board
+                            </h2>
 
-              <Link
-                href="/issues"
-                className="text-link"
-              >
-                View journal archive →
-              </Link>
-            </div>
-          )}
-        </div>
-      </section>
+                            <p className="sidebar-description">
+                                Researchers interested in contributing
+                                to the journal&apos;s editorial activities
+                                may contact the editorial office.
+                            </p>
 
-      {/* ABOUT THE JOURNAL */}
+                            <a
+                                href={`mailto:${journal.contact.editorial}?subject=Editorial%20Board%20Application`}
+                                className="sidebar-editorial-button"
+                            >
+                                Apply for Editorial Board/ Reviewer
+                            </a>
+                        </section>
 
-      <section className="section section-muted">
-        <div className="container two-col">
-          <div>
-            <div className="eyebrow">
-              ABOUT THE JOURNAL
-            </div>
+                        {/* JOURNAL DETAILS */}
 
-            <h2>
-              A dedicated platform for scientific scholarship.
-            </h2>
-          </div>
+                        <section className="sidebar-section">
+                            <h2 className="sidebar-heading">
+                                Journal Details
+                            </h2>
 
-          <div className="prose">
-            <p>
-              The Journal of Physical Sciences and Technological Advances
-              (JPSTA) provides a scholarly forum for original contributions
-              across science, engineering and technology.
-            </p>
+                            <dl className="sidebar-details">
+                                <div>
+                                    <dt>ISSN / e-ISSN</dt>
+                                    <dd>
+                                        {[journal.issn, journal.eIssn]
+                                            .filter(Boolean)
+                                            .join(" / ") || "Not yet assigned"}
+                                    </dd>
+                                </div>
 
-            <p>
-              The journal's scope encompasses theoretical,
-              experimental, computational and interdisciplinary
-              research across its approved interdisciplinary subject areas.
-            </p>
+                                <div>
+                                    <dt>Frequency</dt>
+                                    <dd>
+                                        {journal.publicationFrequency}
+                                    </dd>
+                                </div>
 
-            <Link
-              href="/about"
-              className="text-link"
-            >
-              Discover JPSTA →
-            </Link>
-          </div>
-        </div>
-      </section>
+                                <div>
+                                    <dt>Access</dt>
+                                    <dd>
+                                        {journal.accessModel}
+                                    </dd>
+                                </div>
 
-      {/* RESEARCH AREAS */}
+                                <div>
+                                    <dt>Status</dt>
+                                    <dd>
+                                        {journal.publicationStatus}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt>Author Guidelines</dt>
+                                    <dd>
+                                        Author_Guidelines.pdf
+                                    </dd>
+                                </div>
+                            </dl>
+                        </section>
+                    </aside>
+                </div>
+            </section>
 
-      <section className="section">
-        <div className="container">
-          <div className="eyebrow">
-            SUBJECT COVERAGE
-          </div>
 
-          <h2>Research areas</h2>
 
-          <p className="lead">
-            The journal's intended subject coverage includes
-            the following areas.
-          </p>
+            {/* MOVING INDEXING STRIP */}
 
-          <div className="area-grid">
-            {researchAreas.map((area) => (
-              <div
-                className="area-item"
-                key={area}
-              >
-                {area}
-              </div>
-            ))}
-          </div>
+            <MajorIndexingStrip />
 
-          <div style={{ marginTop: 25 }}>
-            <Link
-              href="/about/aims-and-scope"
-              className="text-link"
-            >
-              Read aims and scope →
-            </Link>
-          </div>
-        </div>
-      </section>
+            {/* LATEST PUBLICATIONS */}
 
-      {/* EDITORIAL INFORMATION */}
+            <section className="section">
+                <div className="container">
+                    <div className="section-heading">
+                        <div>
+                            <div className="eyebrow">
+                                SCHOLARLY RECORD
+                            </div>
 
-      <section className="section section-muted">
-        <div className="container two-col">
-          <div>
-            <div className="eyebrow">
-              EDITORIAL GOVERNANCE
-            </div>
+                            <h2>
+                                Published research
+                            </h2>
+                        </div>
 
-            <h2>
-              Transparency is fundamental to scholarly publishing.
-            </h2>
+                        <Link
+                            className="text-link"
+                            href="/articles"
+                        >
+                            Browse publications →
+                        </Link>
+                    </div>
 
-            <p className="prose">
-              Editorial responsibilities, publication policies
-              and author requirements should be clearly documented
-              and accessible.
-            </p>
+                    {articles.length > 0 ? (
+                        <div className="article-list">
+                            {articles.slice(0, 5).map((article) => (
+                                <ArticleCard
+                                    key={article.slug}
+                                    article={article}
+                                />
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="empty-state">
+                            <div className="eyebrow">
+                                PUBLICATION RECORD
+                            </div>
 
-            <Link
-              href="/policies"
-              className="text-link"
-            >
-              Explore publication policies →
-            </Link>
-          </div>
+                            <h3>
+                                No articles published yet
+                            </h3>
 
-          <div className="feature-list">
-            <div>
-              <strong>Editorial Board</strong>
+                            <p>
+                                The JPSTA publication archive is being
+                                prepared. Published research and its
+                                associated bibliographic records will
+                                appear here when available.
+                            </p>
 
-              <p>
-                Information about the journal's editorial
-                leadership and responsibilities.
-              </p>
+                            <Link
+                                href="/issues"
+                                className="text-link"
+                            >
+                                View journal archive →
+                            </Link>
+                        </div>
+                    )}
+                </div>
+            </section>
 
-              <Link
-                href="/about/editorial-board"
-                className="text-link"
-              >
-                View editorial board →
-              </Link>
-            </div>
+            {/* ABOUT THE JOURNAL */}
 
-            <div>
-              <strong>Publication Ethics</strong>
+            <section className="section section-muted">
+                <div className="container two-col">
+                    <div>
+                        <div className="eyebrow">
+                            ABOUT THE JOURNAL
+                        </div>
 
-              <p>
-                Ethical principles and responsibilities
-                relevant to scholarly publishing.
-              </p>
+                        <h2>
+                            A dedicated platform for scientific scholarship.
+                        </h2>
+                    </div>
 
-              <Link
-                href="/policies"
-                className="text-link"
-              >
-                View policies →
-              </Link>
-            </div>
+                    <div className="prose">
+                        <p>
+                            The Journal of Physical Sciences and Technological
+                            Advances (JPSTA) provides a scholarly forum for
+                            original contributions across science, engineering
+                            and technology.
+                        </p>
 
-            <div>
-              <strong>Author Information</strong>
+                        <p>
+                            The journal&apos;s scope encompasses theoretical,
+                            experimental, computational and interdisciplinary
+                            research across its approved interdisciplinary
+                            subject areas.
+                        </p>
 
-              <p>
-                Guidance on manuscript preparation and
-                journal submission requirements.
-              </p>
+                        <Link
+                            href="/about"
+                            className="text-link"
+                        >
+                            Discover JPSTA →
+                        </Link>
+                    </div>
+                </div>
+            </section>
 
-              <Link
-                href="/authors"
-                className="text-link"
-              >
-                Author centre →
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+            {/* RESEARCH AREAS */}
 
-      {/* CONTACT */}
+            <section className="section">
+                <div className="container">
+                    <div className="eyebrow">
+                        SUBJECT COVERAGE
+                    </div>
 
-      <section className="section">
-        <div className="container narrow">
-          <div className="eyebrow">
-            CONTACT THE JOURNAL
-          </div>
+                    <h2>
+                        Research areas
+                    </h2>
 
-          <h2>Editorial correspondence</h2>
+                    <p className="lead">
+                        The journal&apos;s intended subject coverage
+                        includes the following areas.
+                    </p>
 
-          <p className="prose">
-            For journal-related enquiries and editorial
-            correspondence, contact:
-          </p>
+                    <div className="area-grid">
+                        {researchAreas.map((area) => (
+                            <div
+                                className="area-item"
+                                key={area}
+                            >
+                                {area}
+                            </div>
+                        ))}
+                    </div>
 
-          <p>
-            <a
-              className="text-link"
-              href={`mailto:${journal.contact.editorial}`}
-            >
-              {journal.contact.editorial}
-            </a>
-          </p>
-        </div>
-      </section>
-    </>
-  );
+                    <div style={{ marginTop: 25 }}>
+                        <Link
+                            href="/about/aims-and-scope"
+                            className="text-link"
+                        >
+                            Read aims and scope →
+                        </Link>
+                    </div>
+                </div>
+            </section>
+
+            {/* EDITORIAL INFORMATION */}
+
+            <section className="section section-muted">
+                <div className="container two-col">
+                    <div>
+                        <div className="eyebrow">
+                            EDITORIAL GOVERNANCE
+                        </div>
+
+                        <h2>
+                            Transparency is fundamental to scholarly publishing.
+                        </h2>
+
+                        <p className="prose">
+                            Editorial responsibilities, publication policies
+                            and author requirements should be clearly
+                            documented and accessible.
+                        </p>
+
+                        <Link
+                            href="/policies"
+                            className="text-link"
+                        >
+                            Explore publication policies →
+                        </Link>
+                    </div>
+
+                    <div className="feature-list">
+                        <div>
+                            <strong>
+                                Editorial Board
+                            </strong>
+
+                            <p>
+                                Information about the journal&apos;s
+                                editorial leadership and responsibilities.
+                            </p>
+
+                            <Link
+                                href="/about/editorial-board"
+                                className="text-link"
+                            >
+                                View editorial board →
+                            </Link>
+                        </div>
+
+                        <div>
+                            <strong>
+                                Publication Ethics
+                            </strong>
+
+                            <p>
+                                Ethical principles and responsibilities
+                                relevant to scholarly publishing.
+                            </p>
+
+                            <Link
+                                href="/policies"
+                                className="text-link"
+                            >
+                                View policies →
+                            </Link>
+                        </div>
+
+                        <div>
+                            <strong>
+                                Author Information
+                            </strong>
+
+                            <p>
+                                Guidance on manuscript preparation and
+                                journal submission requirements.
+                            </p>
+
+                            <Link
+                                href="/authors"
+                                className="text-link"
+                            >
+                                Author centre →
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* CONTACT */}
+
+            <section className="section">
+                <div className="container narrow">
+                    <div className="eyebrow">
+                        CONTACT THE JOURNAL
+                    </div>
+
+                    <h2>
+                        Editorial correspondence
+                    </h2>
+
+                    <p className="prose">
+                        For journal-related enquiries and editorial
+                        correspondence, contact:
+                    </p>
+
+                    <p>
+                        <a
+                            className="text-link"
+                            href={`mailto:${journal.contact.editorial}`}
+                        >
+                            {journal.contact.editorial}
+                        </a>
+                    </p>
+                </div>
+            </section>
+        </>
+    );
 }

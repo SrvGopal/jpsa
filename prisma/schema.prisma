@@ -350,3 +350,46 @@ model Revision {
   @@unique([submissionId, round])
   @@index([submissionId, status])
 }
+
+// ============================================================
+// JOURNAL ANNOUNCEMENTS
+// Admin-managed homepage and ticker announcements.
+// ============================================================
+
+model JournalAnnouncement {
+  id           String    @id @default(cuid())
+  title        String
+  message      String    @db.Text
+  href         String?
+  active       Boolean   @default(true)
+  showInTicker Boolean   @default(true)
+  showOnHome   Boolean   @default(true)
+  displayOrder Int       @default(0)
+  startsAt     DateTime?
+  endsAt       DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active, displayOrder])
+  @@index([startsAt, endsAt])
+}
+
+// ============================================================
+// ACADEMIC PLATFORMS
+// Admin-managed links and logos for scholarly platforms.
+// ============================================================
+
+model AcademicPlatform {
+  id           String  @id @default(cuid())
+  name         String
+  logoUrl      String
+  profileUrl   String
+  active       Boolean @default(true)
+  displayOrder Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active, displayOrder])
+}

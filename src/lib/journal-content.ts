@@ -14,7 +14,7 @@ export const journalInfo = {
 
   subjectAreas: [
     {
-      title: "Physics and Physical Sciences",
+      title: "Physics and Astronomy",
       areas: [
         "Theoretical Physics",
         "Experimental Physics",
@@ -28,7 +28,7 @@ export const journalInfo = {
       ],
     },
     {
-      title: "Chemistry and Chemical Sciences",
+      title: "Chemical Sciences",
       areas: [
         "Organic Chemistry",
         "Inorganic Chemistry",
