@@ -136,6 +136,13 @@ export const editorialBoard = {
 
   executiveEditors: [
     {
+      name:"Prof. UP Tyagi"
+      designation:"Professor",
+      department:"Department of Physics",
+      institution:"Desbandhu College, University of Delhi, New Delhi, India ",
+      country:"",
+    },
+    {
       name: "Dr. S C Srivastava",
       country: "India",
     },
@@ -170,7 +177,7 @@ export const editorialBoard = {
     country:"",
     },
     {
-      name: "Dr. A.K. Pathak",
+      name: "Prof. A.K. Pathak",
       designation: "Professor",
       department: "Department of Physics",
       institution: "Ewing Christian College, University of Allahabad, India",
