@@ -136,7 +136,7 @@ export const editorialBoard = {
 
   executiveEditors: [
     {
-      name:"Prof. UP Tyagi"
+      name:"Prof. UP Tyagi",
       designation:"Professor",
       department:"Department of Physics",
       institution:"Desbandhu College, University of Delhi, New Delhi, India ",
