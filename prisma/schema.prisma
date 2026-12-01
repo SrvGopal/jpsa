@@ -393,3 +393,24 @@ model AcademicPlatform {
 
   @@index([active, displayOrder])
 }
+
+model EditorialBoardMember {
+  id           String   @id @default(cuid())
+  name         String
+  section      String   @default("Editors")
+  designation  String?
+  department   String?
+  institution  String?
+  city         String?
+  country      String?
+  email        String?
+  photoUrl     String?
+  biography    String?  @db.Text
+  profileUrl   String?
+  active       Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([active, section, displayOrder])
+}

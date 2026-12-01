@@ -2,9 +2,12 @@
 import Link from "next/link";
 
 type AdminNavigationProps = {
-  active: "dashboard" | "submissions" | "publications";
+  active:
+      | "dashboard"
+      | "submissions"
+      | "publications"
+      | "editorialBoard";
 };
-
 const navigationGroups = [
   {
     label: "WORKSPACE",
@@ -23,7 +26,15 @@ const upcomingGroups = [
   },
   {
     label: "JOURNAL MANAGEMENT",
-    items: ["Editorial Board", "Announcements", "APC & Payments"],
+    items: [
+      {
+        label: "Editorial Board",
+        href: "/admin/editorial-board",
+        key: "editorialBoard",
+      },
+      "Announcements",
+      "APC & Payments",
+    ],
   },
   {
     label: "ADMINISTRATION",

@@ -62,13 +62,23 @@ export default async function AdminDashboard() {
     <main className="admin-dashboard">
       <header className="admin-dashboard-header">
         <div>
-          <span className="admin-eyebrow">JPSTA ADMINISTRATION</span>
+    <span className="admin-eyebrow">
+      JPSTA ADMINISTRATION
+    </span>
+
           <h1>Dashboard</h1>
+
           <p>Welcome back, {admin.name}.</p>
         </div>
 
         <div className="admin-dashboard-actions">
-          <Link className="button button-dark" href="/admin/publications">Publish article</Link>
+          <Link
+              className="button button-light"
+              href="/admin/editorial-board"
+          >
+            Manage Editorial Board
+          </Link>
+
           <LogoutButton />
         </div>
       </header>
