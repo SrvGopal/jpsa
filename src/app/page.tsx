@@ -177,7 +177,7 @@ export default async function Home() {
                                 <div>
                                     <dt>Author Guidelines</dt>
                                     <dd>
-                                        Author_Guidelines.pdf
+                                        Guidelines.pdf
                                     </dd>
                                 </div>
                             </dl>

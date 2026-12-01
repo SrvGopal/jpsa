@@ -5058,7 +5058,6 @@ main.page .eyebrow {
   border-bottom: 3px solid #d99a24;
   background: transparent;
 }
-
 /* CALL FOR PAPERS */
 
 .hero-sidebar .sidebar-cfp-notice {
@@ -5390,7 +5389,7 @@ main.page .eyebrow {
   display: flex;
   align-items: center;
   gap: 18px;
-  max-width: 650px;
+  max-width: 450px;
   margin-top: 28px;
   padding: 20px 24px;
 

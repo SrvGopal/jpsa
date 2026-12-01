@@ -25,7 +25,7 @@ const footerGroups = [
       { label: "Manuscript Preparation", href: "/authors/manuscript-preparation" },
       { label: "Submission Process", href: "/authors/submission-process" },
       { label: "Peer Review", href: "/authors/peer-review" },
-      { label: "APC Information", href: "/apc" }
+      {label: "Indexing", href:"/indexing"}
     ]
   },
   {
