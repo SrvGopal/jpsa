@@ -1,38 +1,32 @@
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import Link from "next/link";
-
+import { notFound } from "next/navigation";
 import ArticleCard from "@/components/ArticleCard";
 import { prisma } from "@/lib/prisma";
 import { journal } from "@/config/journal";
 
 type IssuePageProps = {
-  params: Promise<{
-    volume: string;
-    issue: string;
-  }>;
+  params: Promise<{ volume: string; issue: string }>;
 };
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
-  params
+  params,
 }: IssuePageProps): Promise<Metadata> {
   const { volume, issue } = await params;
 
   return {
     title: `Volume ${volume}, Issue ${issue} | ${journal.shortName}`,
-    description:
-      `Published research articles in Volume ${volume}, Issue ${issue} of ${journal.name}.`
+    description: `Articles published in Volume ${volume}, Issue ${issue} of ${journal.name}.`,
   };
 }
 
 export default async function IssuePage({
-  params
+  params,
 }: IssuePageProps) {
   const { volume, issue } = await params;
-
   const volumeNumber = Number(volume);
   const issueNumber = Number(issue);
 
@@ -49,30 +43,28 @@ export default async function IssuePage({
     where: {
       volume: volumeNumber,
       issue: issueNumber,
-      status: "PUBLISHED"
+      status: "PUBLISHED",
     },
-    orderBy: {
-      year: "desc"
-    }
+    orderBy: { year: "desc" },
   });
 
-  if (!issueRecord) {
-    notFound();
-  }
+  if (!issueRecord) notFound();
 
-  const publishedArticles = await prisma.article.findMany({
+  const records = await prisma.article.findMany({
     where: {
       volume: volumeNumber,
       issue: issueNumber,
       year: issueRecord.year,
-      status: "PUBLISHED"
+      status: "PUBLISHED",
     },
-    orderBy: {
-      publishedAt: "asc"
-    }
+    orderBy: [
+  { displayOrder: "asc" },
+  { publishedAt: "asc" },
+  { createdAt: "asc" },
+],
   });
 
-  const articles = publishedArticles.map((article) => ({
+  const articles = records.map((article) => ({
     slug: article.slug,
     type: article.type,
     title: article.title,
@@ -90,114 +82,108 @@ export default async function IssuePage({
     year: article.year,
     published: article.publishedAt?.toISOString() ?? "",
     doi: article.doi ?? undefined,
-    pdfUrl: article.pdfUrl ?? undefined
+    pdfUrl: article.pdfUrl ?? undefined,
   }));
 
-  const formattedDate = issueRecord.publishedAt
+  const publishedDate = issueRecord.publishedAt
     ? new Intl.DateTimeFormat("en", {
         day: "numeric",
         month: "long",
-        year: "numeric"
+        year: "numeric",
       }).format(issueRecord.publishedAt)
-    : "Publication date unavailable";
+    : "Not specified";
 
   return (
-    <div className="container page">
-      <nav
-        className="breadcrumbs"
-        aria-label="Breadcrumb"
-      >
+    <main className="container page journal-issue-page">
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
         <Link href="/">Home</Link>
         <span>/</span>
-        <Link href="/issues">Issues</Link>
+        <Link href="/issues">Journal archive</Link>
         <span>/</span>
-        <span>
-          Volume {volumeNumber}, Issue {issueNumber}
-        </span>
+        <span>Volume {volumeNumber}, Issue {issueNumber}</span>
       </nav>
 
-      <div className="eyebrow">
-        {journal.shortName} · PUBLISHED ISSUE
-      </div>
-
-      <h1>
-        {issueRecord.title ||
-          `Volume ${volumeNumber} · Issue ${issueNumber}`}
-      </h1>
-
-      <p className="lead">
-        {journal.name}
-      </p>
-
-      <div className="issue-metadata">
-        <div>
-          <span>Volume</span>
-          <strong>{volumeNumber}</strong>
+      <header className="journal-issue-page__header">
+        <div className="journal-issue-page__overline">
+          JPSTA / JOURNAL ARCHIVE
         </div>
 
-        <div>
-          <span>Issue</span>
-          <strong>{issueNumber}</strong>
-        </div>
+        <p className="journal-issue-page__journal-name">
+          {journal.name}
+        </p>
 
-        <div>
-          <span>Publication year</span>
-          <strong>{issueRecord.year}</strong>
-        </div>
+        <h1>
+          Volume {volumeNumber}
+          <span>Issue {issueNumber}</span>
+        </h1>
 
-        <div>
-          <span>Published on</span>
-          <strong>{formattedDate}</strong>
-        </div>
-      </div>
+        {issueRecord.title && (
+          <p className="journal-issue-page__issue-title">
+            {issueRecord.title}
+          </p>
+        )}
 
-      <section className="issue-articles">
-        <div className="section-heading">
+        <div className="journal-issue-page__metadata">
           <div>
-            <div className="eyebrow">
-              CONTENTS
-            </div>
+            <span>VOLUME</span>
+            <strong>{volumeNumber}</strong>
+          </div>
+          <div>
+            <span>ISSUE</span>
+            <strong>{issueNumber}</strong>
+          </div>
+          <div>
+            <span>YEAR</span>
+            <strong>{issueRecord.year}</strong>
+          </div>
+          <div>
+            <span>PUBLISHED</span>
+            <strong>{publishedDate}</strong>
+          </div>
+        </div>
+      </header>
 
+      <section className="journal-issue-page__contents">
+        <div className="journal-issue-page__contents-heading">
+          <div>
+            <span>TABLE OF CONTENTS</span>
             <h2>Articles in this issue</h2>
-
-            <p className="results-count">
-              {articles.length} published{" "}
-              {articles.length === 1 ? "article" : "articles"}
+            <p>
+              Published research included in this journal issue.
             </p>
+          </div>
+
+          <div className="journal-issue-page__count">
+            <strong>{articles.length}</strong>
+            <span>{articles.length === 1 ? "ARTICLE" : "ARTICLES"}</span>
           </div>
         </div>
 
         {articles.length > 0 ? (
-          <div className="article-list">
+          <div className="journal-article-list">
             {articles.map((article) => (
-              <ArticleCard
-                key={article.slug}
-                article={article}
-              />
+              <ArticleCard key={article.slug} article={article} />
             ))}
           </div>
         ) : (
-          <div className="empty-state">
-            <h3>No article records available</h3>
-
+          <div className="journal-catalogue__empty">
+            <h3>No published articles in this issue</h3>
             <p>
-              This published issue currently has no
-              associated published article records.
-              Please contact the editorial office for
-              further information.
+              No published article records are currently associated
+              with this issue.
             </p>
           </div>
         )}
       </section>
 
-      <div className="issue-navigation">
-        <Link
-          href="/issues"
-          className="text-link"
-        >
-          ← Back to journal archives
+      <footer className="journal-issue-page__footer">
+        <Link href={`/issues/${volumeNumber}`}>
+          ← View Volume {volumeNumber}
         </Link>
-      </div>
-    </div>
+        <Link href="/issues">
+          All journal issues →
+        </Link>
+      </footer>
+    </main>
   );
 }
