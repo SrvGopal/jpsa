@@ -27,7 +27,11 @@ export default function Header() {
                 priority
             />
 
-            <span className="brand-name">{journal.name}</span>
+            <span className="brand-name">{journal.name}
+              <small>ISSN: XXXX-XXXX</small>
+            </span>
+                
+
           </Link>
 
           <nav className="nav-links" aria-label="Main navigation">

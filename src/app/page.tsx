@@ -177,7 +177,13 @@ export default async function Home() {
                                 <div>
                                     <dt>Author Guidelines</dt>
                                     <dd>
-                                        Guidelines.pdf
+                                       <a 
+                                       href ="/docs/JPSTA_Author_Guidelines.pdf"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       >
+                                           View Guidelines
+                                       </a>
                                     </dd>
                                 </div>
                             </dl>
@@ -251,7 +257,191 @@ export default async function Home() {
                     )}
                 </div>
             </section>
+                        {/* IMPORTANT JOURNAL DETAILS */}
 
+            <section className="section journal-details-section">
+                <div className="container">
+                    <div className="eyebrow">
+                        JOURNAL PROFILE
+                    </div>
+
+                    <h2>
+                        Important Journal Details
+                    </h2>
+
+                    <p className="lead">
+                        Official identification, publication information
+                        and contact details for the Journal of Physical
+                        Sciences Advances.
+                    </p>
+
+                    <div className="journal-details-grid">
+                        {[
+                            {
+                                label: "Full Journal Title",
+                                value: journal.name,
+                            },
+                            {
+                                label: "Journal Abbreviation",
+                                value: journal.shortName,
+                            },
+                            {
+                                label: "ISSN",
+                                value: journal.issn || "Not yet assigned",
+                            },
+                            {
+                                label: "Electronic ISSN",
+                                value: journal.eIssn || "Not yet assigned",
+                            },
+                            {
+                                label: "Publication Frequency",
+                                value: journal.publicationFrequency,
+                            },
+                            {
+                                label: "Publication Model",
+                                value: journal.accessModel,
+                            },
+                            {
+                                label: "Publication Status",
+                                value: journal.publicationStatus,
+                            },
+                            {
+                                label: "DOI Registration",
+                                value: journal.doiRegistration,
+                            },
+                            {
+                                label: "Journal Website",
+                                value: journal.domain,
+                            },
+                            {
+                                label: "Editorial Contact",
+                                value: journal.contact.editorial,
+                            },
+                            {
+                                label: "Subject Coverage",
+                                value: "Physical Sciences",
+                            },
+                        ].map((item) => (
+                            <div
+                                className="journal-detail-card"
+                                key={item.label}
+                            >
+                                <span className="journal-detail-label">
+                                    {item.label}
+                                </span>
+
+                                <strong className="journal-detail-value">
+                                    {item.value}
+                                </strong>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="journal-details-footer">
+                        <Link
+                            href="/about/aims-and-scope"
+                            className="text-link"
+                        >
+                            View Aims and Scope →
+                        </Link>
+
+                        <Link
+                            href="/about/journal-information"
+                            className="text-link"
+                        >
+                            Complete Journal Information →
+                        </Link>
+                    </div>
+                </div>
+            </section>
+
+            {/* PUBLISHER DETAILS */}
+
+            <section className="section section-muted publisher-details-section">
+                <div className="container two-col">
+                    <div>
+                        <div className="eyebrow">
+                            PUBLISHING INFORMATION
+                        </div>
+
+                        <h2>
+                            Publisher Details
+                        </h2>
+
+                        <p className="prose">
+                            Information about the organisation responsible
+                            for publishing and maintaining the Journal of
+                            Physical Sciences Advances.
+                        </p>
+                    </div>
+
+                    <div className="publisher-details-list">
+                        <div className="publisher-detail-item">
+                            <span>Publisher Name</span>
+                            <strong>
+                                {journal.publisher || "Not yet provided"}
+                            </strong>
+                        </div>
+
+                        {journal.publisherWebsite && (
+                            <div className="publisher-detail-item">
+                                <span>Publisher Website</span>
+                                <strong>
+                                    <a
+                                        href={journal.publisherWebsite}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        {journal.publisherWebsite}
+                                    </a>
+                                </strong>
+                            </div>
+                        )}
+
+                        {journal.publisherAddress && (
+                            <div className="publisher-detail-item">
+                                <span>Registered / Official Address</span>
+                                <strong>
+                                    {journal.publisherAddress}
+                                </strong>
+                            </div>
+                        )}
+
+                        {journal.publisherEmail && (
+                            <div className="publisher-detail-item">
+                                <span>Publisher Email</span>
+                                <strong>
+                                    <a href={`mailto:${journal.publisherEmail}`}>
+                                        {journal.publisherEmail}
+                                    </a>
+                                </strong>
+                            </div>
+                        )}
+
+                        {journal.publisherPhone && (
+                            <div className="publisher-detail-item">
+                                <span>Contact Number</span>
+                                <strong>
+                                    <a href={`tel:${journal.publisherPhone}`}>
+                                        {journal.publisherPhone}
+                                    </a>
+                                </strong>
+                            </div>
+                        )}
+
+                        {!journal.publisherWebsite &&
+                            !journal.publisherAddress &&
+                            !journal.publisherEmail &&
+                            !journal.publisherPhone && (
+                                <p className="publisher-details-note">
+                                    Additional publisher information will be
+                                    published here once the official details
+                                    have been confirmed.
+                                </p>
+                            )}
+                    </div>
+                </div>
+            </section>
             {/* ABOUT THE JOURNAL */}
 
             <section className="section section-muted">

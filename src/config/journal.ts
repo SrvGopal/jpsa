@@ -13,7 +13,10 @@ export const journal = {
      "An interdisciplinary, peer-reviewed scholarly journal publishing original research across the approved sciences, engineering and technology disciplines.",
 
   publicationFrequency: "Monthly",
-
+  publisherWebsite : "https://www.jpsa-journal.org.in",
+  publisherAddress : "New Delhi, India",
+  publisherEmail:"umeshmitul@gmail.com",
+  publisherPhone:"9560726909",
   accessModel: "Open access",
 
   publicationStatus: "Active",

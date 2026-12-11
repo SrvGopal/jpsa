@@ -1,19 +1,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --navy: #1b1f27;
-  --navy-dark: #101319;
-  --blue: #2c4a6e;
-  --gold: #a51c30;        /* crimson accent */
-  --gold-light: #d98a94;
-
-  --ink: #1c1f26;
-  --muted: #5d6369;
-  --line: #dcdcd8;
-
-  --surface: #efeeea;
-  --white: #f9f9f7;
-
+  --navy: #102b46;
+  --navy-dark: #0a1e33;
+  --blue: #245780;
+  --gold: #010178;
+  --ink: #202a35;
+  --muted: #687482;
+  --line: #00050a;
+  --surface: #e3d68d;
+  --white: #e3d68d;
   --serif: "Libre Baskerville", Georgia, serif;
   --sans: "Inter", Arial, sans-serif;
 }
@@ -7427,4 +7423,243 @@ a.dashboard-feature-card:hover {
   line-height: 1;
   text-align: center;
   border-radius: 50%;
+}
+
+/* =====================================================
+   HOMEPAGE — JOURNAL DETAILS & PUBLISHER DETAILS
+   (these classes had no styles, so labels and values
+   were running together)
+   ===================================================== */
+
+/* Journal details: card grid */
+
+.journal-details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.journal-detail-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 18px 20px;
+  background: #ffffff;
+  border: 1px solid rgba(16, 43, 70, 0.18);
+  border-radius: 4px;
+}
+
+.journal-detail-label {
+  color: #5a6470;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.journal-detail-value {
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.journal-details-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 32px;
+  margin-top: 28px;
+}
+
+/* Publisher details: label / value rows */
+
+.publisher-details-list {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  min-width: 0;
+}
+
+.publisher-detail-item {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 16px;
+  padding: 15px 0;
+  border-bottom: 1px solid rgba(16, 43, 70, 0.2);
+}
+
+.publisher-detail-item:first-child {
+  border-top: 1px solid rgba(16, 43, 70, 0.2);
+}
+
+.publisher-detail-item span {
+  color: #5a6470;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.publisher-detail-item strong {
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.publisher-detail-item a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.publisher-detail-item a:hover {
+  color: var(--navy);
+}
+
+.publisher-details-note {
+  color: #5a6470;
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .journal-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .journal-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .publisher-detail-item {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+/* PDF Request Modal */
+
+.pdf-request-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(10, 30, 51, 0.65);
+}
+
+.pdf-request-modal {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  padding: 36px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.2);
+}
+
+.pdf-request-modal h2 {
+  margin: 12px 0;
+  color: var(--navy);
+  font-family: var(--serif);
+  font-size: 1.8rem;
+}
+
+.pdf-request-modal > p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.pdf-request-article {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 22px 0;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  line-height: 1.6;
+}
+
+.pdf-request-article strong {
+  color: var(--ink);
+}
+
+.pdf-request-article span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.pdf-request-modal .button {
+  display: inline-flex;
+  justify-content: center;
+  width: 100%;
+  text-decoration: none;
+}
+
+.pdf-request-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.pdf-request-cancel {
+  display: block;
+  margin: 16px auto 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .pdf-request-modal {
+    padding: 26px 20px;
+  }
+}
+
+/* Make the PDF request button match the article action links */
+.journal-article-card__actions button {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: var(--blue);
+  font: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: inherit;
+}
+
+.journal-article-card__actions button:hover {
+  color: var(--navy);
+}
+
+.journal-article-card__actions button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+}
+.journal-article-card__authors {
+  font-weight: 900;
+  color: var(--ink);
 }
