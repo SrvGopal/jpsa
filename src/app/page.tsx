@@ -274,17 +274,17 @@ export default async function Home() {
                             </h2>
 
                             <div className="sidebar-download-list">
-                                <a href="/downloads/sample-paper-format.docx" download>
+                                <a href="/docs/sample-paper-format.docx" download>
                                     <span>▧</span>
                                     Sample Paper Format
                                 </a>
 
-                                <a href="/downloads/copyright-form.pdf" download>
+                                <a href="/docs/copyright-form.pdf" download>
                                     <span>▤</span>
                                     Copyright Form
                                 </a>
 
-                                <a href="/downloads/undertaking-form.pdf" download>
+                                <a href="/docs/undertaking-form.pdf" download>
                                     <span>▤</span>
                                     Undertaking Form
                                 </a>
