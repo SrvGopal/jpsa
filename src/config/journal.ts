@@ -12,11 +12,11 @@ export const journal = {
   description:
      "An interdisciplinary, peer-reviewed scholarly journal publishing original research across the approved sciences, engineering and technology disciplines.",
 
-  publicationFrequency: "Bimonthly",
+  publicationFrequency: "Bi-Monthly",
 
   publisherWebsite : "https://www.jpsa-journal.org.in",
-  publisherAddress : "Badi Mata ka Mandir, Mirzapur, India",
-  publisherEmail:"shaktip992@gmail.com",
+  publisherAddress : "Badi Mata ki Gali, Imli Mahadev, Dhundhi Katra, Mauharia, Mirzapur, Uttar Pradesh - 231001,India",
+  publisherEmail:"editor@jpsa-journal.org.in / shaktip992@gmail.com",
   publisherPhone:"+91-9555526932",
   accessModel: "Open access",
 

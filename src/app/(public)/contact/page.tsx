@@ -14,7 +14,7 @@ export default function Page() {
         <section>
           <h2>Principal Contact</h2>
           <p>Dr. Umesh Chandra Srivastava</p>
-          <p><strong>Phone:</strong> 9555526932</p>
+          <p><strong>Phone:</strong> +91-9555526932</p>
           <p>
             <a href="mailto:editor@jpsta-journal.org.in">
               editor@jpsta-journal.org.in
