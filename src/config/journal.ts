@@ -18,8 +18,9 @@ export const journal = {
   publisherAddress : "Badi Mata ki Gali, Imli Mahadev, Dhundhi Katra, Mauharia, Mirzapur, Uttar Pradesh - 231001,India",
   publisherEmail:"editor@jpsa-journal.org.in / shaktip992@gmail.com",
   publisherPhone:"+91-9555526932",
-  accessModel: "Open access",
+  accessModel: "International Open access, Peer-reviewed, Refereed Journal",
 
+  establishedYear:"2026",
   publicationStatus: "Active",
 
   publisher: "Shakti Priya",
@@ -38,6 +39,9 @@ export const journal = {
     message:
       "Authors may submit manuscripts to the JPSTA Editorial Office by email at editor@jpsa-journal.org.in."
   },
+  
+  publicationGuidelines: "Follow COPE Guidelines",
+  publicationCopyright: "Creative Commons",
 
   contact: {
     editorial: "editor@jpsa-journal.org.in",

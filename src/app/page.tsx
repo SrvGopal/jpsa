@@ -443,7 +443,7 @@ export default async function Home() {
                                 value: journal.name,
                             },
                             {
-                                label: "Journal Abbreviation",
+                                label: "Journal Short Name",
                                 value: journal.shortName,
                             },
                             {
@@ -451,37 +451,58 @@ export default async function Home() {
                                 value: journal.issn || "Not yet assigned",
                             },
                             {
-                                label: "Electronic ISSN",
-                                value: journal.eIssn || "Not yet assigned",
+                                label: "Established Year",
+                                value: journal.establishedYear || "Not yet assigned",
                             },
                             {
-                                label: "Publication Frequency",
+                                label: "Subject Category",
+                                value: "Multidiscipilnary",
+                            },
+                            {
+                                label: "Issue Frequency",
                                 value: journal.publicationFrequency,
                             },
                             {
-                                label: "Publication Model",
+                                label: "Journal Type",
                                 value: journal.accessModel,
                             },
                             {
-                                label: "Publication Status",
-                                value: journal.publicationStatus,
+                                label: "Publication Guidelines",
+                                value: journal.publicationGuidelines,
                             },
                             {
-                                label: "DOI Registration",
-                                value: journal.doiRegistration,
+                                label:"Copyright",
+                                value: journal.publicationCopyright,
+                            },
+                            {
+                                label:"Publication Format",
+                                value: "Online",
+                            },
+                            {
+                                label:"Language",
+                                value: "English",
                             },
                             {
                                 label: "Journal Website",
                                 value: journal.domain,
                             },
                             {
-                                label: "Editorial Contact",
+                                label: "EmailID",
                                 value: journal.contact.editorial,
                             },
                             {
-                                label: "Subject Coverage",
-                                value: "Physical Sciences",
+                                label: "Chief Editor Name",
+                                value: "Dr. UC Srivastava",
                             },
+                            {
+                                label:"Mobile No.",
+                                value:"+91-9555526932",
+                            },
+                            {
+                                label: "Address",
+                                value:journal.publisherAddress || "Not yet provided",
+                            }
+                            
                         ].map((item) => (
                             <div
                                 className="journal-detail-card"
