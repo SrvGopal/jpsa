@@ -124,24 +124,68 @@ export default async function Home() {
                         </p>
 
                         <div className="apc-banner">
-                            <div className="apc-banner-icon">
-                                ✓
-                            </div>
+    <div className="apc-banner-icon">
+        ✓
+    </div>
 
-                            <div className="apc-banner-content">
-                                <span className="apc-banner-label">
-                                    AUTHOR BENEFIT
-                                </span>
+    <div className="apc-banner-content">
+        <span className="apc-banner-label">
+            AUTHOR BENEFIT
+        </span>
 
-                                <h3>
-                                    NO ARTICLE PROCESSING CHARGE
-                                </h3>
+        <h3>
+            NO ARTICLE PROCESSING CHARGE
+        </h3>
 
-                                <p>
-                                    Publish your research without any publication fee.
-                                </p>
-                            </div>
-                        </div>
+        <p>
+            Publish your research without any publication fee.
+        </p>
+    </div>
+</div>
+
+{/* COMPACT RESEARCH AREAS */}
+
+<section className="research-areas-compact">
+    <div className="research-areas-compact__heading">
+        <div>
+            <span className="research-areas-compact__eyebrow">
+                EXPLORE OUR SCOPE
+            </span>
+
+            <h2>Research Areas</h2>
+        </div>
+
+        <Link
+            href="/about/aims-and-scope"
+            className="research-areas-compact__link"
+        >
+            Full scope →
+        </Link>
+    </div>
+
+    <p className="research-areas-compact__description">
+        JPSTA welcomes original contributions across a broad
+        range of scientific, engineering and technological
+        disciplines.
+    </p>
+
+    <div className="research-areas-compact__grid">
+        {researchAreas.map((area, index) => (
+            <div
+                className="research-areas-compact__item"
+                key={area}
+            >
+                <span className="research-areas-compact__number">
+                    {String(index + 1).padStart(2, "0")}
+                </span>
+
+                <span className="research-areas-compact__name">
+                    {area}
+                </span>
+            </div>
+        ))}
+    </div>
+</section>
                     </div>
 
                     {/* JOURNAL SIDEBAR */}
@@ -196,7 +240,7 @@ export default async function Home() {
                                 <div>
                                     <dt>Access</dt>
                                     <dd>
-                                        {journal.accessModel}
+                                        Open Access
                                     </dd>
                                 </div>
 
@@ -221,6 +265,32 @@ export default async function Home() {
                                 </div>
                             </dl>
                         </section>
+
+                        {/* DOWNLOADS */}
+
+                        <section className="sidebar-section">
+                            <h2 className="sidebar-heading">
+                                Downloads
+                            </h2>
+
+                            <div className="sidebar-download-list">
+                                <a href="/downloads/sample-paper-format.docx" download>
+                                    <span>▧</span>
+                                    Sample Paper Format
+                                </a>
+
+                                <a href="/downloads/copyright-form.pdf" download>
+                                    <span>▤</span>
+                                    Copyright Form
+                                </a>
+
+                                <a href="/downloads/undertaking-form.pdf" download>
+                                    <span>▤</span>
+                                    Undertaking Form
+                                </a>
+                            </div>
+                        </section>
+
                     </aside>
                 </div>
             </section>
@@ -233,8 +303,6 @@ export default async function Home() {
 
             <section className="section home-current-issue">
                 <div className="container">
-
-                    {/* SECTION HEADING */}
 
                     <div className="section-heading">
                         <div>
@@ -471,15 +539,15 @@ export default async function Home() {
                                 value: journal.publicationGuidelines,
                             },
                             {
-                                label:"Copyright",
+                                label: "Copyright",
                                 value: journal.publicationCopyright,
                             },
                             {
-                                label:"Publication Format",
+                                label: "Publication Format",
                                 value: "Online",
                             },
                             {
-                                label:"Language",
+                                label: "Language",
                                 value: "English",
                             },
                             {
@@ -495,14 +563,13 @@ export default async function Home() {
                                 value: "Dr. UC Srivastava",
                             },
                             {
-                                label:"Mobile No.",
-                                value:"+91-9555526932",
+                                label: "Mobile No.",
+                                value: "+91-9555526932",
                             },
                             {
                                 label: "Address",
-                                value:journal.publisherAddress || "Not yet provided",
-                            }
-                            
+                                value: journal.publisherAddress || "Not yet provided",
+                            },
                         ].map((item) => (
                             <div
                                 className="journal-detail-card"
@@ -662,46 +729,6 @@ export default async function Home() {
                             className="text-link"
                         >
                             Discover JPSTA →
-                        </Link>
-                    </div>
-                </div>
-            </section>
-
-            {/* RESEARCH AREAS */}
-
-            <section className="section">
-                <div className="container">
-
-                    <div className="eyebrow">
-                        SUBJECT COVERAGE
-                    </div>
-
-                    <h2>
-                        Research areas
-                    </h2>
-
-                    <p className="lead">
-                        The journal&apos;s intended subject coverage
-                        includes the following areas.
-                    </p>
-
-                    <div className="area-grid">
-                        {researchAreas.map((area) => (
-                            <div
-                                className="area-item"
-                                key={area}
-                            >
-                                {area}
-                            </div>
-                        ))}
-                    </div>
-
-                    <div style={{ marginTop: 25 }}>
-                        <Link
-                            href="/about/aims-and-scope"
-                            className="text-link"
-                        >
-                            Read aims and scope →
                         </Link>
                     </div>
                 </div>
