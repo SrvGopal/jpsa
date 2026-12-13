@@ -1,175 +1,89 @@
-
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
 import { journal } from "@/config/journal";
 import type { Article } from "@/data/articles";
 
-export default function ArticleCard({ article }: { article: Article }) {
-  const [showPdfRequest, setShowPdfRequest] = useState(false);
+type ArchiveArticle = Article & {
+  startPage?: number | null;
+  endPage?: number | null;
+};
 
+const monthYearFormat = new Intl.DateTimeFormat("en", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function pageLabel(start?: number | null, end?: number | null) {
+  if (start && end && end !== start) return `pp. ${start}\u2013${end}`;
+  if (start) return `p. ${start}`;
+  return null;
+}
+
+function doiLink(doi: string) {
+  return /^https?:\/\//i.test(doi) ? doi : `https://doi.org/${doi}`;
+}
+
+export default function ArticleCard({ article }: { article: ArchiveArticle }) {
   const authors = article.authors.filter(Boolean);
 
-  const publishedDate = article.published
-    ? new Intl.DateTimeFormat("en", {
-        month: "short",
-        year: "numeric",
-      }).format(new Date(article.published))
-    : null;
+  const dateLabel = article.published
+    ? monthYearFormat.format(new Date(article.published))
+    : String(article.year);
 
-  const emailSubject = `PDF Request: ${article.title}`;
-
-  const emailBody = [
-    "Dear Editor,",
-    "",
-    "I would like to request a copy of the following research article:",
-    "",
-    `Title: ${article.title}`,
-    `Authors: ${authors.join(", ")}`,
-    `Volume: ${article.volume}`,
-    `Issue: ${article.issue}`,
-    `Year: ${article.year}`,
-    "",
-    "Please share the article PDF with me.",
-    "",
-    "Thank you.",
-  ].join("\n");
-
-  const mailtoLink =
-    `mailto:${journal.contact.editorial}` +
-    `?subject=${encodeURIComponent(emailSubject)}` +
-    `&body=${encodeURIComponent(emailBody)}`;
+  const pages = pageLabel(article.startPage, article.endPage);
 
   return (
-    <>
-      <article className="journal-article-card">
-        <div className="journal-article-card__index" aria-hidden="true">
-          <span>JPSTA</span>
-          <span>{String(article.year).slice(-2)}</span>
-        </div>
+    <div className="archive-entry">
+      <div className="archive-entry__main">
+        {article.type && (
+          <span className="archive-entry__type">{article.type}</span>
+        )}
 
-        <div className="journal-article-card__body">
-          <div className="journal-article-card__eyebrow">
-            <span>{article.type || "Research Article"}</span>
-            <span className="journal-article-card__dot" />
-            <span>Vol. {article.volume}, Issue {article.issue}</span>
-          </div>
+        <h4 className="archive-entry__title">
+          <Link href={`/articles/${article.slug}`}>{article.title}</Link>
+        </h4>
 
-          <h3 className="journal-article-card__title">
-            <Link href={`/articles/${article.slug}`}>
-              {article.title}
-            </Link>
-          </h3>
+        {authors.length > 0 && (
+          <p className="archive-entry__authors">{authors.join(", ")}</p>
+        )}
 
-          {authors.length > 0 && (
-            <p className="journal-article-card__authors">
-              {authors.join(" · ")}
-            </p>
-          )}
-
-          {article.abstract?.trim() && (
-            <p className="journal-article-card__abstract">
-              {article.abstract.trim().length > 260
-                ? `${article.abstract.trim().slice(0, 260).trim()}…`
-                : article.abstract.trim()}
-            </p>
-          )}
-
-          <div className="journal-article-card__bottom">
-            <div className="journal-article-card__details">
-              <span>{article.year}</span>
-
-              {publishedDate && (
-                <>
-                  <span className="journal-article-card__separator">/</span>
-                  <span>{publishedDate}</span>
-                </>
-              )}
-
-              {article.doi && (
-                <>
-                  <span className="journal-article-card__separator">/</span>
-                  <span>DOI assigned</span>
-                </>
-              )}
-            </div>
-
-            <div className="journal-article-card__actions">
-              <Link href={`/articles/${article.slug}`}>
-                Article details <span aria-hidden="true">↗</span>
-              </Link>
-
-              <button
-                type="button"
-                onClick={() => setShowPdfRequest(true)}
-              >
-                PDF <span aria-hidden="true">↓</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      {showPdfRequest && (
-        <div
-          className="pdf-request-overlay"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setShowPdfRequest(false);
-            }
-          }}
-        >
-          <div
-            className="pdf-request-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="pdf-request-title"
-          >
-            <button
-              type="button"
-              className="pdf-request-close"
-              aria-label="Close"
-              onClick={() => setShowPdfRequest(false)}
-            >
-              ×
-            </button>
-
-            <span className="eyebrow">JPSTA PUBLICATIONS</span>
-
-            <h2 id="pdf-request-title">
-              Request Article PDF
-            </h2>
-
-            <p>
-              The full-text PDF of this article is available on request.
-              Please contact the editorial office using the button below.
-            </p>
-
-            <div className="pdf-request-article">
-              <strong>{article.title}</strong>
-              <span>
-                Volume {article.volume} · Issue {article.issue} · {article.year}
-              </span>
-            </div>
-
+        <p className="archive-entry__meta">
+          <span>
+            {journal.shortName}, Vol. {article.volume}, No. {article.issue}
+          </span>
+          <span>{dateLabel}</span>
+          {pages && <span>{pages}</span>}
+          {article.doi && (
             <a
-              className="button button-dark"
-              href={mailtoLink}
+              href={doiLink(article.doi)}
+              target="_blank"
+              rel="noopener noreferrer"
             >
-              Email the Editor →
+              DOI: {article.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, "")}
             </a>
+          )}
+        </p>
+      </div>
 
-            <button
-              type="button"
-              className="pdf-request-cancel"
-              onClick={() => setShowPdfRequest(false)}
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
-    </>
+      <div className="archive-entry__actions">
+        <Link href={`/articles/${article.slug}`}>Abstract</Link>
+
+        {article.pdfUrl ? (
+          <a
+            className="archive-entry__pdf"
+            href={`/api/articles/${article.slug}/pdf`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Download full-text PDF: ${article.title}`}
+          >
+            PDF <span aria-hidden="true">&darr;</span>
+          </a>
+        ) : (
+          <span className="archive-entry__pdf archive-entry__pdf--missing">
+            PDF unavailable
+          </span>
+        )}
+      </div>
+    </div>
   );
 }

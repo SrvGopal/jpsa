@@ -8,8 +8,8 @@ const links = [
   { label: "Editorial Board", href: "/about/editorial-board" },
   { label: "For Authors", href: "/authors" },
   { label: "Articles", href: "/articles" },
-  { label: "Issues", href: "/issues" },
-  { label: "Policies", href: "/policies" },
+  { label: "Archives", href: "/issues" },
+  { label: "Contact Us", href: "/contact" },
   {label:"Submit", href:"/submit"}
 ];
 

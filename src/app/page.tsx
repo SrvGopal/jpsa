@@ -9,16 +9,35 @@ import MajorIndexingStrip from "@/components/HomeAnnouncementTicker";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-
-
-    const records = await prisma.article.findMany({
-        where: { status: "PUBLISHED" },
+    // Find the latest published issue.
+    const currentIssue = await prisma.issue.findFirst({
+        where: {
+            status: "PUBLISHED",
+        },
         orderBy: [
+            { year: "desc" },
+            { volume: "desc" },
+            { issue: "desc" },
             { publishedAt: "desc" },
-            { createdAt: "desc" },
         ],
-        take: 5,
     });
+
+    // Fetch articles belonging to that exact issue.
+    const records = currentIssue
+        ? await prisma.article.findMany({
+              where: {
+                  status: "PUBLISHED",
+                  volume: currentIssue.volume,
+                  issue: currentIssue.issue,
+                  year: currentIssue.year,
+              },
+              orderBy: [
+                  { displayOrder: "asc" },
+                  { publishedAt: "asc" },
+                  { createdAt: "asc" },
+              ],
+          })
+        : [];
 
     const articles = records.map((article) => ({
         slug: article.slug,
@@ -41,13 +60,30 @@ export default async function Home() {
         pdfUrl: article.pdfUrl ?? undefined,
     }));
 
+    const issuePublishedDate = currentIssue?.publishedAt
+        ? new Intl.DateTimeFormat("en", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+          }).format(currentIssue.publishedAt)
+        : "Not specified";
+
+    const issueMonthYear = currentIssue
+        ? currentIssue.publishedAt
+            ? new Intl.DateTimeFormat("en", {
+                  month: "long",
+                  year: "numeric",
+              }).format(currentIssue.publishedAt)
+            : String(currentIssue.year)
+        : "";
+
     return (
         <>
-
             {/* JOURNAL HERO */}
 
             <section className="hero">
                 <div className="container hero-grid">
+
                     {/* HERO CONTENT */}
 
                     <div>
@@ -93,9 +129,9 @@ export default async function Home() {
                             </div>
 
                             <div className="apc-banner-content">
-        <span className="apc-banner-label">
-            AUTHOR BENEFIT
-        </span>
+                                <span className="apc-banner-label">
+                                    AUTHOR BENEFIT
+                                </span>
 
                                 <h3>
                                     NO ARTICLE PROCESSING CHARGE
@@ -106,15 +142,11 @@ export default async function Home() {
                                 </p>
                             </div>
                         </div>
-
                     </div>
 
                     {/* JOURNAL SIDEBAR */}
 
                     <aside className="hero-sidebar">
-                        {/* CALL FOR PAPERS */}
-
-
 
                         {/* EDITORIAL BOARD */}
 
@@ -174,16 +206,17 @@ export default async function Home() {
                                         {journal.publicationStatus}
                                     </dd>
                                 </div>
+
                                 <div>
                                     <dt>Author Guidelines</dt>
                                     <dd>
-                                       <a 
-                                       href ="/docs/JPSTA_Author_Guidelines.pdf"
-                                       target="_blank"
-                                       rel="noopener noreferrer"
-                                       >
-                                           View Guidelines
-                                       </a>
+                                        <a
+                                            href="/docs/JPSTA_Author_Guidelines.pdf"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            View Guidelines
+                                        </a>
                                     </dd>
                                 </div>
                             </dl>
@@ -192,44 +225,172 @@ export default async function Home() {
                 </div>
             </section>
 
-
-
             {/* MOVING INDEXING STRIP */}
 
             <MajorIndexingStrip />
 
-            {/* LATEST PUBLICATIONS */}
+            {/* CURRENT ISSUE */}
 
-            <section className="section">
+            <section className="section home-current-issue">
                 <div className="container">
+
+                    {/* SECTION HEADING */}
+
                     <div className="section-heading">
                         <div>
                             <div className="eyebrow">
-                                SCHOLARLY RECORD
+                                LATEST PUBLICATION
                             </div>
 
                             <h2>
-                                Published research
+                                Current Issue
                             </h2>
                         </div>
 
                         <Link
                             className="text-link"
-                            href="/articles"
+                            href="/issues"
                         >
-                            Browse publications →
+                            Browse all issues →
                         </Link>
                     </div>
 
-                    {articles.length > 0 ? (
-                        <div className="article-list">
-                            {articles.slice(0, 5).map((article) => (
-                                <ArticleCard
-                                    key={article.slug}
-                                    article={article}
-                                />
-                            ))}
-                        </div>
+                    {currentIssue ? (
+                        <>
+                            {/* ISSUE INFORMATION */}
+
+                            <div className="current-issue-summary">
+
+                                <div className="current-issue-summary__main">
+                                    <span className="current-issue-label">
+                                        CURRENTLY PUBLISHED
+                                    </span>
+
+                                    <h3>
+                                        Volume {currentIssue.volume},
+                                        {" "}
+                                        Issue {currentIssue.issue}
+                                    </h3>
+
+                                    {currentIssue.title && (
+                                        <p className="current-issue-title">
+                                            {currentIssue.title}
+                                        </p>
+                                    )}
+
+                                    <p className="current-issue-period">
+                                        {issueMonthYear}
+                                    </p>
+                                </div>
+
+                                <div className="current-issue-summary__details">
+
+                                    <div>
+                                        <span>VOLUME</span>
+                                        <strong>
+                                            {currentIssue.volume}
+                                        </strong>
+                                    </div>
+
+                                    <div>
+                                        <span>ISSUE</span>
+                                        <strong>
+                                            {currentIssue.issue}
+                                        </strong>
+                                    </div>
+
+                                    <div>
+                                        <span>YEAR</span>
+                                        <strong>
+                                            {currentIssue.year}
+                                        </strong>
+                                    </div>
+
+                                    <div>
+                                        <span>PUBLISHED</span>
+                                        <strong>
+                                            {issuePublishedDate}
+                                        </strong>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            {/* ARTICLES IN CURRENT ISSUE */}
+
+                            <div className="current-issue-articles">
+
+                                <div className="current-issue-articles__heading">
+                                    <div>
+                                        <div className="eyebrow">
+                                            TABLE OF CONTENTS
+                                        </div>
+
+                                        <h3>
+                                            Articles in this Issue
+                                        </h3>
+
+                                        <p>
+                                            Explore the research published
+                                            in this issue of JPSTA.
+                                        </p>
+                                    </div>
+
+                                    <div className="current-issue-count">
+                                        <strong>
+                                            {articles.length}
+                                        </strong>
+
+                                        <span>
+                                            {articles.length === 1
+                                                ? "ARTICLE"
+                                                : "ARTICLES"}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {articles.length > 0 ? (
+                                    <div className="article-list">
+                                        {articles.map((article) => (
+                                            <ArticleCard
+                                                key={article.slug}
+                                                article={article}
+                                            />
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <div className="empty-state">
+                                        <h3>
+                                            No articles in this issue yet
+                                        </h3>
+
+                                        <p>
+                                            Articles will appear here once
+                                            they are published and assigned
+                                            to this issue.
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* ISSUE NAVIGATION */}
+
+                            <div className="current-issue-footer">
+                                <Link
+                                    href={`/issues/${currentIssue.volume}/${currentIssue.issue}`}
+                                    className="text-link"
+                                >
+                                    View complete issue →
+                                </Link>
+
+                                <Link
+                                    href="/issues"
+                                    className="text-link"
+                                >
+                                    Explore previous issues →
+                                </Link>
+                            </div>
+                        </>
                     ) : (
                         <div className="empty-state">
                             <div className="eyebrow">
@@ -237,14 +398,12 @@ export default async function Home() {
                             </div>
 
                             <h3>
-                                No articles published yet
+                                No current issue published
                             </h3>
 
                             <p>
-                                The JPSTA publication archive is being
-                                prepared. Published research and its
-                                associated bibliographic records will
-                                appear here when available.
+                                The next JPSTA issue will appear here
+                                once it has been published.
                             </p>
 
                             <Link
@@ -257,10 +416,12 @@ export default async function Home() {
                     )}
                 </div>
             </section>
-                        {/* IMPORTANT JOURNAL DETAILS */}
 
-            <section className="section journal-details-section">
+            {/* IMPORTANT JOURNAL DETAILS */}
+
+            <section className="section section-muted journal-details-section">
                 <div className="container">
+
                     <div className="eyebrow">
                         JOURNAL PROFILE
                     </div>
@@ -357,8 +518,9 @@ export default async function Home() {
 
             {/* PUBLISHER DETAILS */}
 
-            <section className="section section-muted publisher-details-section">
+            <section className="section publisher-details-section">
                 <div className="container two-col">
+
                     <div>
                         <div className="eyebrow">
                             PUBLISHING INFORMATION
@@ -376,6 +538,7 @@ export default async function Home() {
                     </div>
 
                     <div className="publisher-details-list">
+
                         <div className="publisher-detail-item">
                             <span>Publisher Name</span>
                             <strong>
@@ -442,10 +605,12 @@ export default async function Home() {
                     </div>
                 </div>
             </section>
+
             {/* ABOUT THE JOURNAL */}
 
             <section className="section section-muted">
                 <div className="container two-col">
+
                     <div>
                         <div className="eyebrow">
                             ABOUT THE JOURNAL
@@ -485,6 +650,7 @@ export default async function Home() {
 
             <section className="section">
                 <div className="container">
+
                     <div className="eyebrow">
                         SUBJECT COVERAGE
                     </div>
@@ -524,6 +690,7 @@ export default async function Home() {
 
             <section className="section section-muted">
                 <div className="container two-col">
+
                     <div>
                         <div className="eyebrow">
                             EDITORIAL GOVERNANCE
@@ -548,6 +715,7 @@ export default async function Home() {
                     </div>
 
                     <div className="feature-list">
+
                         <div>
                             <strong>
                                 Editorial Board
@@ -601,6 +769,7 @@ export default async function Home() {
                                 Author centre →
                             </Link>
                         </div>
+
                     </div>
                 </div>
             </section>
@@ -609,6 +778,7 @@ export default async function Home() {
 
             <section className="section">
                 <div className="container narrow">
+
                     <div className="eyebrow">
                         CONTACT THE JOURNAL
                     </div>
