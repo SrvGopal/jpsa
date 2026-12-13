@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import ArticleCard from "@/components/ArticleCard";
@@ -127,7 +128,7 @@ export default async function ArchivesPage({
       volume: article.volume,
       issue: article.issue,
       year: article.year,
-      published: article.publishedAt?.toISOString() ?? "",
+      published: "",
       doi: article.doi ?? undefined,
       pdfUrl: article.pdfUrl ?? undefined,
       startPage: withPages.startPage ?? null,
@@ -151,12 +152,23 @@ export default async function ArchivesPage({
     if (matches) issues.get(key)!.articles.push(item);
   }
 
-  const totalArticles = articleRecords.length;
-  const totalIssues = issues.size;
-  const totalVolumes = new Set([...issues.values()].map((i) => i.volume)).size;
+  // Only count issues that contain at least one published article.
+  const publishedIssueRecords = [...issues.values()].filter(
+    (issue) => issue.articles.length > 0
+  );
 
-  // When searching, hide issues that have no matching article.
-  const visibleIssues = [...issues.values()]
+  const totalArticles = articleRecords.length;
+  const totalIssues = new Set(
+    articleRecords.map((article) =>
+      keyOf(article.year, article.volume, article.issue)
+    )
+  ).size;
+  const totalVolumes = new Set(
+    articleRecords.map((article) => article.volume)
+  ).size;
+
+  // Hide all issues without published articles.
+  const visibleIssues = publishedIssueRecords
     .filter((issue) => !query || issue.articles.length > 0)
     .sort(
       (a, b) =>
@@ -301,20 +313,13 @@ export default async function ArchivesPage({
                       </Link>
                     </header>
 
-                    {issue.articles.length > 0 ? (
-                      <ol className="archive-issue__list">
-                        {issue.articles.map((article) => (
-                          <li key={article.slug}>
-                            <ArticleCard article={article} />
-                          </li>
-                        ))}
-                      </ol>
-                    ) : (
-                      <p className="archive-issue__empty">
-                        The table of contents for this issue has not been
-                        added yet.
-                      </p>
-                    )}
+                    <ol className="archive-issue__list">
+                      {issue.articles.map((article) => (
+                        <li key={article.slug}>
+                          <ArticleCard article={article} />
+                        </li>
+                      ))}
+                    </ol>
                   </article>
                 );
               })}
