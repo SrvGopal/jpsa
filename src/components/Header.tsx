@@ -7,9 +7,9 @@ const links = [
   { label: "About", href: "/about" },
   { label: "Editorial Board", href: "/about/editorial-board" },
   { label: "For Authors", href: "/authors" },
-  { label: "Articles", href: "/articles" },
-  { label: "Archives", href: "/issues" },
-  { label: "Contact Us", href: "/contact" },
+  { label: "Articles", href: "/issues" },
+  { label: "Archives", href: "/articles" },
+  { label: "Contact", href: "/contact" },
   {label:"Submit", href:"/submit"}
 ];
 

@@ -560,7 +560,7 @@ export default async function Home() {
                             },
                             {
                                 label: "Chief Editor Name",
-                                value: "Dr. UC Srivastava",
+                                value: "Dr. U C Srivastava",
                             },
                             {
                                 label: "Mobile No.",
@@ -621,7 +621,7 @@ export default async function Home() {
                         <p className="prose">
                             Information about the organisation responsible
                             for publishing and maintaining the Journal of
-                            Physical Sciences Advances.
+                            Physical Sciences and Technological Advances.
                         </p>
                     </div>
 
@@ -828,16 +828,15 @@ export default async function Home() {
                 <div className="container narrow">
 
                     <div className="eyebrow">
-                        CONTACT THE JOURNAL
+                        Policies
                     </div>
 
                     <h2>
-                        Editorial correspondence
+                        Review Policy 
                     </h2>
 
                     <p className="prose">
-                        For journal-related enquiries and editorial
-                        correspondence, contact:
+                        All manuscripts submitted to the Journal of Physical Sciences & Technological Advances (JPSTA) are initially screened for originality, plagiarism, relevance, and compliance with publication ethics. Suitable manuscripts are evaluated through a double-blind peer-review process by at least two independent experts in the relevant field. The identities of both authors and reviewers remain confidential to ensure an unbiased, fair, and transparent review process, contact:
                     </p>
 
                     <p>
