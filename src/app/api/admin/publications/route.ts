@@ -1,5 +1,6 @@
 
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
 
@@ -156,6 +157,7 @@ export async function POST(request: NextRequest) {
 
       return article;
     });
+    revalidateTag("public-publications");
 
     return NextResponse.json(
       { success: true, article: result },

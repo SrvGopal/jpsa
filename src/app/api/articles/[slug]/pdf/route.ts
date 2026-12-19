@@ -1,9 +1,16 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { storage, STORAGE_BUCKET } from "@/lib/storage";
+import { cachePublications } from "@/lib/public-cache";
 
 export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+const getPublishedPdf = cachePublications("public-article-pdf-location", async (slug: string) => {
+  const article = await prisma.article.findUnique({
+    where: { slug, status: "PUBLISHED" },
+    select: { pdfUrl: true },
+  });
+  return article?.pdfUrl ?? null;
+});
 
 export async function GET(
   _request: Request,
@@ -11,17 +18,17 @@ export async function GET(
 ) {
   try {
     const { slug } = await params;
-    const article = await prisma.article.findUnique({
-      where: { slug },
-      select: { status: true, pdfUrl: true, title: true },
-    });
+    const pdfUrl = await getPublishedPdf(slug);
 
-    if (!article || article.status !== "PUBLISHED" || !article.pdfUrl) {
-      return NextResponse.json({ error: "Published PDF not found." }, { status: 404 });
+    if (!pdfUrl) {
+      return NextResponse.json({ error: "Published PDF not found." }, {
+        status: 404,
+        headers: { "Cache-Control": "no-store" },
+      });
     }
 
-    if (/^https?:\/\//i.test(article.pdfUrl)) {
-      const url = new URL(article.pdfUrl);
+    if (/^https?:\/\//i.test(pdfUrl)) {
+      const url = new URL(pdfUrl);
       if (url.protocol !== "https:" && url.protocol !== "http:") {
         return NextResponse.json({ error: "Invalid PDF destination." }, { status: 400 });
       }
@@ -30,7 +37,7 @@ export async function GET(
 
     const { data, error } = await storage.storage
       .from(STORAGE_BUCKET)
-      .createSignedUrl(article.pdfUrl, 300, {
+      .createSignedUrl(pdfUrl, 300, {
         download: `${slug}.pdf`,
       });
 

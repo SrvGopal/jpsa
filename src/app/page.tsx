@@ -1,14 +1,13 @@
 
 import Link from "next/link";
+import { cachePublications } from "@/lib/public-cache";
 
 import ArticleCard from "@/components/ArticleCard";
 import { prisma } from "@/lib/prisma";
 import { journal, researchAreas } from "@/config/journal";
 import MajorIndexingStrip from "@/components/HomeAnnouncementTicker";
 
-export const dynamic = "force-dynamic";
-
-export default async function Home() {
+const getCurrentIssue = cachePublications("homepage-current-issue-v2", async () => {
     // Find the latest published issue.
     const currentIssue = await prisma.issue.findFirst({
         where: {
@@ -20,6 +19,7 @@ export default async function Home() {
             { issue: "desc" },
             { publishedAt: "desc" },
         ],
+        select: { title: true, year: true, volume: true, issue: true, publishedAt: true },
     });
 
     // Fetch articles belonging to that exact issue.
@@ -36,6 +36,11 @@ export default async function Home() {
                   { publishedAt: "asc" },
                   { createdAt: "asc" },
               ],
+              select: {
+                  slug: true, type: true, title: true, authors: true,
+                  volume: true, issue: true, year: true, publishedAt: true,
+                  doi: true, pdfUrl: true,
+              },
           })
         : [];
 
@@ -47,17 +52,12 @@ export default async function Home() {
             .split(";")
             .map((author) => author.trim())
             .filter(Boolean),
-        abstract: article.abstract,
-        keywords: article.keywords
-            .split(",")
-            .map((keyword) => keyword.trim())
-            .filter(Boolean),
         volume: article.volume,
         issue: article.issue,
         year: article.year,
         published: article.publishedAt?.toISOString() ?? "",
         doi: article.doi ?? undefined,
-        pdfUrl: article.pdfUrl ?? undefined,
+        pdfUrl: article.pdfUrl ? `/api/articles/${article.slug}/pdf` : undefined,
     }));
 
     const issuePublishedDate = currentIssue?.publishedAt
@@ -76,6 +76,25 @@ export default async function Home() {
               }).format(currentIssue.publishedAt)
             : String(currentIssue.year)
         : "";
+
+    return {
+        currentIssue: currentIssue && {
+            title: currentIssue.title,
+            year: currentIssue.year,
+            volume: currentIssue.volume,
+            issue: currentIssue.issue,
+        },
+        articles,
+        issuePublishedDate,
+        issueMonthYear,
+    };
+});
+
+export const revalidate = 21600;
+
+export default async function Home() {
+    const { currentIssue, articles, issuePublishedDate, issueMonthYear } =
+        await getCurrentIssue();
 
     return (
         <>

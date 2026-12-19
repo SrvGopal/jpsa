@@ -2,9 +2,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { countPublishedArticlesByIssue, issueKey } from "@/lib/public-articles";
 import { journal } from "@/config/journal";
+import { cachePublications } from "@/lib/public-cache";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 21600;
 
 export const metadata: Metadata = {
   title: "Issues and Archives | JPSTA",
@@ -12,36 +14,24 @@ export const metadata: Metadata = {
     "Browse published volumes and issues of the Journal of Physical Sciences and Technological Advances.",
 };
 
-export default async function IssuesPage() {
-  // Fetch all issue records.
-  const allIssues = await prisma.issue.findMany({
-    orderBy: [
-      { year: "desc" },
-      { issue: "desc" },
-    ],
-  });
-
-  // Fetch only published articles.
-  const publishedArticles = await prisma.article.findMany({
-    where: {
-      status: "PUBLISHED",
-    },
-    select: {
-      volume: true,
-      issue: true,
-      year: true,
-    },
-  });
+const getIssues = cachePublications("public-issue-index", async () => {
+  const [allIssues, counts] = await Promise.all([
+    prisma.issue.findMany({
+      orderBy: [{ year: "desc" }, { issue: "desc" }],
+      select: { id: true, title: true, volume: true, issue: true, year: true },
+    }),
+    countPublishedArticlesByIssue(),
+  ]);
+  const countByIssue = new Map(counts.map(({ year, volume, issue, _count }) =>
+    [issueKey(year, volume, issue), _count._all]
+  ));
 
   // Keep only issues that contain at least one published article.
-  const publishedIssues = allIssues
+  return allIssues
     .map((issueRecord) => {
-      const articleCount = publishedArticles.filter(
-        (article) =>
-          article.volume === issueRecord.volume &&
-          article.issue === issueRecord.issue &&
-          article.year === issueRecord.year
-      ).length;
+      const articleCount = countByIssue.get(
+        issueKey(issueRecord.year, issueRecord.volume, issueRecord.issue)
+      ) ?? 0;
 
       return {
         ...issueRecord,
@@ -49,7 +39,10 @@ export default async function IssuesPage() {
       };
     })
     .filter((issueRecord) => issueRecord.articleCount > 0);
+});
 
+export default async function IssuesPage() {
+  const publishedIssues = await getIssues();
   // Group issues by volume.
   const volumeMap = new Map<number, typeof publishedIssues>();
 

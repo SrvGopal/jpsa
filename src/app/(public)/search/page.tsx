@@ -4,8 +4,13 @@ import type { Metadata } from "next";
 import ArticleSearch from "@/components/ArticleSearch";
 import { prisma } from "@/lib/prisma";
 import { journal } from "@/config/journal";
-
-export const dynamic = "force-dynamic";
+import {
+  countMatchingPublicArticles,
+  findMatchingPublicArticles,
+  PUBLIC_ARTICLE_PAGE_SIZE,
+  readArticleSearchParams,
+  searchPublishedIndex,
+} from "@/lib/public-articles";
 
 export const metadata: Metadata = {
   title: `Search Publications | ${journal.shortName}`,
@@ -13,32 +18,23 @@ export const metadata: Metadata = {
     "Discover published research articles by title, author, abstract and subject keyword."
 };
 
-export default async function SearchPage() {
-  const rows = await prisma.article.findMany({
-    where: {
-      status: "PUBLISHED"
-    },
-    orderBy: [
-      {
-        publishedAt: "desc"
-      },
-      {
-        createdAt: "desc"
-      }
-    ],
-    select: {
-      slug: true,
-      type: true,
-      title: true,
-      authors: true,
-      abstract: true,
-      keywords: true,
-      volume: true,
-      issue: true,
-      year: true,
-      publishedAt: true
-    }
-  });
+export default async function SearchPage({ searchParams }: {
+  searchParams: Promise<{ q?: string | string[]; page?: string | string[] }>;
+}) {
+  const { query, page: requestedPage } = readArticleSearchParams(await searchParams);
+  const indexed = query ? await searchPublishedIndex(query, false) : null;
+  const [total, publishedTotal] = indexed ? [indexed.total, indexed.catalogueTotal] : query
+    ? await Promise.all([
+      countMatchingPublicArticles(query, false),
+      prisma.article.count({ where: { status: "PUBLISHED" } }),
+    ])
+    : [0, 0];
+  const lastPage = Math.max(1, Math.ceil(total / PUBLIC_ARTICLE_PAGE_SIZE));
+  const page = Math.min(requestedPage, lastPage);
+  const rows = total > 0
+    ? indexed?.page((page - 1) * PUBLIC_ARTICLE_PAGE_SIZE) ??
+      await findMatchingPublicArticles(query, false, (page - 1) * PUBLIC_ARTICLE_PAGE_SIZE)
+    : [];
 
   const items = rows.map((article) => ({
     slug: article.slug,
@@ -47,11 +43,6 @@ export default async function SearchPage() {
     authors: article.authors
       .split(";")
       .map((author) => author.trim())
-      .filter(Boolean),
-    abstract: article.abstract,
-    keywords: article.keywords
-      .split(",")
-      .map((keyword) => keyword.trim())
       .filter(Boolean),
     volume: article.volume,
     issue: article.issue,
@@ -74,15 +65,15 @@ export default async function SearchPage() {
       </p>
 
       <div className="search-page-intro">
-        <div>
+        {query && <div>
           <span className="search-stat-number">
-            {rows.length}
-          </span>
+            {publishedTotal}
+          </span>{" "}
 
           <span className="search-stat-label">
-            Published {rows.length === 1 ? "article" : "articles"}
+            Published {publishedTotal === 1 ? "article" : "articles"}
           </span>
-        </div>
+        </div>}
 
         <p>
           Only formally published records are included
@@ -93,7 +84,7 @@ export default async function SearchPage() {
       <section className="search-results-section">
         <h2>Publication Discovery</h2>
 
-        <ArticleSearch items={items} />
+        <ArticleSearch items={items} query={query} total={total} page={page} lastPage={lastPage} />
       </section>
     </div>
   );

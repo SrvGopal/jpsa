@@ -1,6 +1,6 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
 
@@ -23,6 +23,7 @@ async function isAdmin() {
 }
 
 function refreshPages(volume?: number, issue?: number) {
+  revalidateTag("public-publications");
   revalidatePath("/admin/articles");
   revalidatePath("/admin/publications");
   revalidatePath("/issues");

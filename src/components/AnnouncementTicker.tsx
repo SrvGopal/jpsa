@@ -1,29 +1,50 @@
 
+"use client";
+
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { useEffect, useState } from "react";
 
-export const dynamic = "force-dynamic";
+type Announcement = {
+  id: string;
+  title: string;
+  message: string;
+  href: string | null;
+};
 
-export default async function AnnouncementTicker() {
-  const now = new Date();
+export default function AnnouncementTicker() {
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
 
-  const announcements = await prisma.journalAnnouncement.findMany({
-    where: {
-      active: true,
-      showInTicker: true,
-      AND: [
-        { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
-        { OR: [{ endsAt: null }, { endsAt: { gte: now } }] },
-      ],
-    },
-    orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }],
-    select: {
-      id: true,
-      title: true,
-      message: true,
-      href: true,
-    },
-  });
+  useEffect(() => {
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    async function loadTicker() {
+      try {
+        const response = await fetch("/api/announcements", { signal: controller.signal });
+        if (!response.ok) {
+          if (!controller.signal.aborted) setAnnouncements([]);
+          return;
+        }
+        const data: { announcements: Announcement[]; refreshAfterMs: number | null } =
+          await response.json();
+        if (controller.signal.aborted) return;
+
+        setAnnouncements(data.announcements);
+        if (data.refreshAfterMs !== null) {
+          timer = setTimeout(loadTicker, Math.min(data.refreshAfterMs, 2_147_483_647));
+        }
+      } catch {
+        if (!controller.signal.aborted) setAnnouncements([]);
+      }
+    }
+
+    void loadTicker();
+
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, []);
 
   if (announcements.length === 0) return null;
 

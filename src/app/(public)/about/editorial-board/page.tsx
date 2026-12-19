@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { unstable_cache } from "next/cache";
+import { PUBLIC_CONTENT_REVALIDATE } from "@/lib/public-cache";
 import { prisma } from "@/lib/prisma";
 import { editorialBoard } from "@/lib/journal-content";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 21600;
 
 export const metadata: Metadata = {
   title: "Editorial Board | JPSTA",
@@ -151,25 +153,38 @@ function getLegacySections(): Editor[] {
   return result;
 }
 
+const getStoredBoard = unstable_cache(
+    async () => {
+      const members = await prisma.editorialBoardMember.findMany({
+        where: { active: true },
+        orderBy: [
+          { section: "asc" },
+          { displayOrder: "asc" },
+          { name: "asc" },
+        ],
+        select: {
+          name: true, section: true, designation: true,
+          department: true, institution: true, city: true, country: true,
+          email: true, photoUrl: true, biography: true, profileUrl: true,
+        },
+      });
+      const wasManaged = members.length > 0 || Boolean(
+        await prisma.editorialBoardMember.findFirst({ select: { id: true } })
+      );
+      return { members, wasManaged };
+    },
+    ["active-public-editorial-board"],
+    { revalidate: PUBLIC_CONTENT_REVALIDATE, tags: ["public-editorial-board"] }
+);
+
 export default async function EditorialBoardPage() {
   let storedMembers: Editor[] = [];
   let boardHasBeenManaged = false;
 
   try {
-    const records =
-        await prisma.editorialBoardMember.findMany({
-          orderBy: [
-            { section: "asc" },
-            { displayOrder: "asc" },
-            { name: "asc" },
-          ],
-        });
-
-    boardHasBeenManaged = records.length > 0;
-
-    storedMembers = records.filter(
-        (member) => member.active,
-    );
+    const board = await getStoredBoard();
+    boardHasBeenManaged = board.wasManaged;
+    storedMembers = board.members;
   } catch {
     // Keep the public page readable if the database
     // is temporarily unavailable.

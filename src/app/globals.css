@@ -4500,7 +4500,7 @@ main.page .eyebrow {
   will-change: transform;
 }
 
-.home-announcement-track span {
+.home-announcement-track > .home-announcement-item {
   flex: 0 0 auto;
   display: block;
   padding-right: 80px;

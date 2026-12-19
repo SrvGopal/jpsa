@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -23,6 +24,7 @@ async function importLegacyBoardIfEmpty() {
     await prisma.editorialBoardMember.createMany({
         data: members,
     });
+    revalidateTag("public-editorial-board");
 
     return true;
 }
@@ -113,6 +115,7 @@ export async function POST(request: Request) {
                     (lastInSection?.displayOrder ?? -1) + 1,
             },
         });
+        revalidateTag("public-editorial-board");
 
         return NextResponse.json(
             { success: true, member },
@@ -186,6 +189,7 @@ export async function PATCH(request: Request) {
             where: { id },
             data,
         });
+        revalidateTag("public-editorial-board");
 
         return NextResponse.json({
             success: true,
@@ -218,6 +222,7 @@ export async function DELETE(request: Request) {
             where: { id },
             data: { active: false },
         });
+        revalidateTag("public-editorial-board");
 
         return NextResponse.json({
             success: true,

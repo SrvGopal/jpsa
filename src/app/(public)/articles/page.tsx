@@ -2,10 +2,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ArticleCard from "@/components/ArticleCard";
+import ArticlePagination from "@/components/ArticlePagination";
 import { journal } from "@/config/journal";
 import { prisma } from "@/lib/prisma";
-
-export const dynamic = "force-dynamic";
+import { cachePublications } from "@/lib/public-cache";
+import {
+  countPublishedArticlesByIssue,
+  countMatchingPublicArticles,
+  getArchiveIssueDates,
+  findMatchingPublicArticles,
+  issueKey,
+  PUBLIC_ARTICLE_PAGE_SIZE,
+  readArticleSearchParams,
+  searchPublishedIndex,
+} from "@/lib/public-articles";
 
 export const metadata: Metadata = {
   title: "Archives | JPSTA",
@@ -13,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 type ArchivesPageProps = {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string | string[]; page?: string | string[] }>;
 };
 
 const monthYear = new Intl.DateTimeFormat("en", {
@@ -27,16 +37,12 @@ type ArchiveItem = {
   type: string;
   title: string;
   authors: string[];
-  abstract: string;
-  keywords: string[];
   volume: number;
   issue: number;
   year: number;
   published: string;
   doi?: string;
   pdfUrl?: string;
-  startPage?: number | null;
-  endPage?: number | null;
 };
 
 type ArchiveIssue = {
@@ -48,19 +54,8 @@ type ArchiveIssue = {
   articles: ArchiveItem[];
 };
 
-export default async function ArchivesPage({
-  searchParams,
-}: ArchivesPageProps) {
-  const { q } = await searchParams;
-  const query = q?.trim() ?? "";
-  const normalizedQuery = query.toLowerCase();
-
-  const [issueRecords, articleRecords] = await Promise.all([
-    prisma.issue.findMany({
-      where: { status: "PUBLISHED" },
-      orderBy: [{ year: "desc" }, { volume: "desc" }, { issue: "desc" }],
-    }),
-    prisma.article.findMany({
+const getArchivePage = cachePublications("public-archive-page", async (offset: number) => {
+  const rows = await prisma.article.findMany({
       where: { status: "PUBLISHED" },
       orderBy: [
         { year: "desc" },
@@ -69,45 +64,63 @@ export default async function ArchivesPage({
         { displayOrder: "asc" },
         { publishedAt: "asc" },
         { createdAt: "asc" },
+        { slug: "asc" },
       ],
-    }),
+      skip: offset,
+      take: PUBLIC_ARTICLE_PAGE_SIZE,
+      select: {
+        slug: true, type: true, title: true, authors: true,
+        year: true, volume: true, issue: true, publishedAt: true,
+        doi: true, pdfUrl: true,
+      },
+  });
+  return rows.map(({ publishedAt, pdfUrl, ...article }) => ({
+    ...article,
+    publishedAt: publishedAt?.toISOString() ?? null,
+    pdfUrl: pdfUrl ? `/api/articles/${article.slug}/pdf` : null,
+  }));
+});
+
+export default async function ArchivesPage({
+  searchParams,
+}: ArchivesPageProps) {
+  const { query, page: requestedPage } = readArticleSearchParams(await searchParams);
+  const [counts, indexed] = await Promise.all([
+    countPublishedArticlesByIssue(),
+    query ? searchPublishedIndex(query, true) : null,
   ]);
+  const totalArticles = counts.reduce((total, group) => total + group._count._all, 0);
+  const totalIssues = counts.length;
+  const totalVolumes = new Set(counts.map(({ volume }) => volume)).size;
+  const matchedArticles = indexed?.total ??
+    (query ? await countMatchingPublicArticles(query, true) : totalArticles);
+  const lastPage = Math.max(1, Math.ceil(matchedArticles / PUBLIC_ARTICLE_PAGE_SIZE));
+  const page = Math.min(requestedPage, lastPage);
 
-  // Build one entry per issue: every published Issue record, plus any issue
-  // that only exists because a published article refers to it.
+  const offset = (page - 1) * PUBLIC_ARTICLE_PAGE_SIZE;
+  const [articleRecords, issueDates] = await Promise.all([
+    matchedArticles === 0 ? [] : indexed?.page(offset) ??
+      (query ? findMatchingPublicArticles(query, true, offset) : getArchivePage(offset)),
+    matchedArticles > 0 ? getArchiveIssueDates() : [],
+  ]);
+  const datesByIssue = new Map(issueDates.map(({ year, volume, issue, publishedAt }) =>
+    [issueKey(year, volume, issue), publishedAt]
+  ));
   const issues = new Map<string, ArchiveIssue>();
-  const keyOf = (year: number, volume: number, issue: number) =>
-    `${year}-${volume}-${issue}`;
-
-  for (const record of issueRecords) {
-    const key = keyOf(record.year, record.volume, record.issue);
-    issues.set(key, {
-      key,
-      year: record.year,
-      volume: record.volume,
-      issue: record.issue,
-      publishedAt: record.publishedAt,
-      articles: [],
-    });
-  }
 
   for (const article of articleRecords) {
-    // startPage / endPage are optional: they are read here so that page
-    // numbers appear automatically once those columns exist on Article.
-    const withPages = article as typeof article & {
-      startPage?: number | null;
-      endPage?: number | null;
-    };
-
-    const key = keyOf(article.year, article.volume, article.issue);
+    const key = issueKey(article.year, article.volume, article.issue);
 
     if (!issues.has(key)) {
+      const issueDate = datesByIssue.has(key)
+        ? datesByIssue.get(key)
+        : article.publishedAt;
       issues.set(key, {
         key,
         year: article.year,
         volume: article.volume,
         issue: article.issue,
-        publishedAt: article.publishedAt,
+        publishedAt: issueDate ? new Date(issueDate) : null,
         articles: [],
       });
     }
@@ -120,65 +133,22 @@ export default async function ArchivesPage({
         .split(";")
         .map((author) => author.trim())
         .filter(Boolean),
-      abstract: article.abstract,
-      keywords: article.keywords
-        .split(",")
-        .map((keyword) => keyword.trim())
-        .filter(Boolean),
       volume: article.volume,
       issue: article.issue,
       year: article.year,
       published: "",
       doi: article.doi ?? undefined,
       pdfUrl: article.pdfUrl ?? undefined,
-      startPage: withPages.startPage ?? null,
-      endPage: withPages.endPage ?? null,
     };
 
-    const matches =
-      !normalizedQuery ||
-      [
-        item.title,
-        item.type,
-        item.abstract,
-        item.authors.join(" "),
-        item.keywords.join(" "),
-        String(item.year),
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(normalizedQuery);
-
-    if (matches) issues.get(key)!.articles.push(item);
+    issues.get(key)!.articles.push(item);
   }
 
   // Only count issues that contain at least one published article.
-  const publishedIssueRecords = [...issues.values()].filter(
-    (issue) => issue.articles.length > 0
-  );
-
-  const totalArticles = articleRecords.length;
-  const totalIssues = new Set(
-    articleRecords.map((article) =>
-      keyOf(article.year, article.volume, article.issue)
-    )
-  ).size;
-  const totalVolumes = new Set(
-    articleRecords.map((article) => article.volume)
-  ).size;
-
-  // Hide all issues without published articles.
-  const visibleIssues = publishedIssueRecords
-    .filter((issue) => !query || issue.articles.length > 0)
-    .sort(
+  const visibleIssues = [...issues.values()].sort(
       (a, b) =>
         b.year - a.year || b.volume - a.volume || b.issue - a.issue
     );
-
-  const matchedArticles = visibleIssues.reduce(
-    (sum, issue) => sum + issue.articles.length,
-    0
-  );
 
   const years = [...new Set(visibleIssues.map((issue) => issue.year))];
 
@@ -326,6 +296,7 @@ export default async function ArchivesPage({
           </section>
         ))
       )}
+      <ArticlePagination path="/articles" query={query} page={page} lastPage={lastPage} />
     </main>
   );
 }

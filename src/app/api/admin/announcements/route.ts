@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 export const runtime = "nodejs";
 
@@ -31,6 +31,7 @@ function parseDate(value: unknown): Date | null | undefined {
 }
 
 function refresh() {
+  revalidateTag("announcement-ticker");
   revalidatePath("/");
   revalidatePath("/admin/announcements");
 }

@@ -2,7 +2,9 @@ import Link from "next/link";
 import { journal } from "@/config/journal";
 import type { Article } from "@/data/articles";
 
-type ArchiveArticle = Article & {
+type ArchiveArticle = Pick<
+  Article, "slug" | "type" | "title" | "authors" | "volume" | "issue" | "year" | "published" | "doi" | "pdfUrl"
+> & {
   startPage?: number | null;
   endPage?: number | null;
 };
@@ -40,7 +42,7 @@ export default function ArticleCard({ article }: { article: ArchiveArticle }) {
         )}
 
         <h4 className="archive-entry__title">
-          <Link href={`/articles/${article.slug}`}>{article.title}</Link>
+          <Link href={`/articles/${article.slug}`} prefetch={false}>{article.title}</Link>
         </h4>
 
         {authors.length > 0 && (
@@ -66,7 +68,7 @@ export default function ArticleCard({ article }: { article: ArchiveArticle }) {
       </div>
 
       <div className="archive-entry__actions">
-        <Link href={`/articles/${article.slug}`}>Abstract</Link>
+        <Link href={`/articles/${article.slug}`} prefetch={false}>Abstract</Link>
 
         {article.pdfUrl ? (
           <a

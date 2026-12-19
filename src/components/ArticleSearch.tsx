@@ -1,72 +1,57 @@
 
-"use client";
-
-import { useMemo, useState } from "react";
 import ArticleCard from "@/components/ArticleCard";
+import ArticlePagination from "@/components/ArticlePagination";
 
 type Item = {
   slug: string;
   type: string;
   title: string;
   authors: string[];
-  abstract: string;
-  keywords: string[];
   volume: number;
   issue: number;
   year: number;
   published: string;
 };
 
-export default function ArticleSearch({ items }: { items: Item[] }) {
-  const [query, setQuery] = useState("");
-
-  const filtered = useMemo(() => {
-    const q = query.toLowerCase().trim();
-
-    if (!q) return items;
-
-    return items.filter((article) =>
-      [
-        article.title,
-        article.abstract,
-        ...article.authors,
-        ...article.keywords,
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(q)
-    );
-  }, [items, query]);
-
+export default function ArticleSearch({ items, query, total, page, lastPage }: {
+  items: Item[];
+  query: string;
+  total: number;
+  page: number;
+  lastPage: number;
+}) {
   return (
     <>
-      <div className="search-box">
+      <form action="/search" method="GET" role="search" className="search-box">
         <label htmlFor="article-search">
           Search by title, author or keyword
         </label>
 
-        <input
-          id="article-search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="e.g. condensed matter, author name…"
-        />
-      </div>
+        <div className="archive-search__row">
+          <input
+            id="article-search"
+            type="search"
+            name="q"
+            defaultValue={query}
+            placeholder="e.g. condensed matter, author name…"
+          />
+          <button type="submit">Search</button>
+        </div>
+      </form>
 
-      <p className="results-count">
-        {filtered.length} article{filtered.length === 1 ? "" : "s"} found
-      </p>
+      {query && (
+        <p className="results-count">
+          {total} article{total === 1 ? "" : "s"} found
+        </p>
+      )}
 
       <div className="article-list">
-        {filtered.map((article) => (
-          <ArticleCard
-            key={article.slug}
-            article={{ ...article, published: article.published || "" }}
-          />
+        {items.map((article) => (
+          <ArticleCard key={article.slug} article={article} />
         ))}
       </div>
 
-      {filtered.length === 0 && (
+      {query && items.length === 0 && (
         <div className="empty-state">
           <h3>No matching articles</h3>
           <p>
@@ -75,6 +60,7 @@ export default function ArticleSearch({ items }: { items: Item[] }) {
           </p>
         </div>
       )}
+      <ArticlePagination path="/search" query={query} page={page} lastPage={lastPage} />
     </>
   );
 }

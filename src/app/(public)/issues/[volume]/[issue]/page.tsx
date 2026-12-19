@@ -5,12 +5,17 @@ import { notFound } from "next/navigation";
 import ArticleCard from "@/components/ArticleCard";
 import { prisma } from "@/lib/prisma";
 import { journal } from "@/config/journal";
+import { cachePublications } from "@/lib/public-cache";
 
 type IssuePageProps = {
   params: Promise<{ volume: string; issue: string }>;
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 21600;
+
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({
   params,
@@ -23,22 +28,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function IssuePage({
-  params,
-}: IssuePageProps) {
-  const { volume, issue } = await params;
-  const volumeNumber = Number(volume);
-  const issueNumber = Number(issue);
-
-  if (
-    !Number.isInteger(volumeNumber) ||
-    !Number.isInteger(issueNumber) ||
-    volumeNumber < 1 ||
-    issueNumber < 1
-  ) {
-    notFound();
-  }
-
+const getIssue = cachePublications("public-issue-detail", async (volumeNumber: number, issueNumber: number) => {
   const issueRecord = await prisma.issue.findFirst({
     where: {
       volume: volumeNumber,
@@ -46,9 +36,10 @@ export default async function IssuePage({
       status: "PUBLISHED",
     },
     orderBy: { year: "desc" },
+    select: { year: true, title: true, publishedAt: true },
   });
 
-  if (!issueRecord) notFound();
+  if (!issueRecord) return null;
 
   const records = await prisma.article.findMany({
     where: {
@@ -58,10 +49,14 @@ export default async function IssuePage({
       status: "PUBLISHED",
     },
     orderBy: [
-  { displayOrder: "asc" },
-  { publishedAt: "asc" },
-  { createdAt: "asc" },
-],
+      { displayOrder: "asc" },
+      { publishedAt: "asc" },
+      { createdAt: "asc" },
+    ],
+    select: {
+      slug: true, type: true, title: true, authors: true, volume: true,
+      issue: true, year: true, publishedAt: true, doi: true, pdfUrl: true,
+    },
   });
 
   const articles = records.map((article) => ({
@@ -72,17 +67,12 @@ export default async function IssuePage({
       .split(";")
       .map((author) => author.trim())
       .filter(Boolean),
-    abstract: article.abstract,
-    keywords: article.keywords
-      .split(",")
-      .map((keyword) => keyword.trim())
-      .filter(Boolean),
     volume: article.volume,
     issue: article.issue,
     year: article.year,
     published: article.publishedAt?.toISOString() ?? "",
     doi: article.doi ?? undefined,
-    pdfUrl: article.pdfUrl ?? undefined,
+    pdfUrl: article.pdfUrl ? `/api/articles/${article.slug}/pdf` : undefined,
   }));
 
   const publishedDate = issueRecord.publishedAt
@@ -92,6 +82,20 @@ export default async function IssuePage({
         year: "numeric",
       }).format(issueRecord.publishedAt)
     : "Not specified";
+
+  return { issueRecord: { year: issueRecord.year, title: issueRecord.title }, articles, publishedDate };
+});
+
+export default async function IssuePage({ params }: IssuePageProps) {
+  const { volume, issue } = await params;
+  const volumeNumber = Number(volume);
+  const issueNumber = Number(issue);
+  if ([volumeNumber, issueNumber].some(
+    (value) => !Number.isInteger(value) || value < 1 || value > 2_147_483_647
+  )) notFound();
+  const data = await getIssue(volumeNumber, issueNumber);
+  if (!data) notFound();
+  const { issueRecord, articles, publishedDate } = data;
 
   return (
     <main className="container page journal-issue-page">

@@ -2,9 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { countPublishedArticlesByIssue, issueKey } from "@/lib/public-articles";
 import { journal } from "@/config/journal";
+import { cachePublications } from "@/lib/public-cache";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 21600;
+
+export function generateStaticParams() {
+  return [];
+}
 
 type VolumePageProps = { params: Promise<{ volume: string }> };
 
@@ -16,28 +22,32 @@ export async function generateMetadata({ params }: VolumePageProps): Promise<Met
   };
 }
 
-export default async function VolumePage({ params }: VolumePageProps) {
-  const { volume } = await params;
-  const volumeNumber = Number(volume);
-  if (!Number.isInteger(volumeNumber) || volumeNumber < 1) notFound();
-
+const getVolumeIssues = cachePublications("public-volume-issues", async (volumeNumber: number) => {
   const issues = await prisma.issue.findMany({
     where: { volume: volumeNumber, status: "PUBLISHED" },
     orderBy: [{ issue: "asc" }, { year: "asc" }],
+    select: { id: true, title: true, volume: true, issue: true, year: true },
   });
-  if (!issues.length) notFound();
+  if (!issues.length) return [];
 
-  const withCounts = await Promise.all(issues.map(async (issueRecord) => ({
+  const counts = await countPublishedArticlesByIssue(volumeNumber);
+  const countByIssue = new Map(counts.map(({ year, volume, issue, _count }) =>
+    [issueKey(year, volume, issue), _count._all]
+  ));
+  return issues.map((issueRecord) => ({
     ...issueRecord,
-    articleCount: await prisma.article.count({
-      where: {
-        volume: issueRecord.volume,
-        issue: issueRecord.issue,
-        year: issueRecord.year,
-        status: "PUBLISHED",
-      },
-    }),
-  })));
+    articleCount: countByIssue.get(
+      issueKey(issueRecord.year, issueRecord.volume, issueRecord.issue)
+    ) ?? 0,
+  }));
+});
+
+export default async function VolumePage({ params }: VolumePageProps) {
+  const { volume } = await params;
+  const volumeNumber = Number(volume);
+  if (!Number.isInteger(volumeNumber) || volumeNumber < 1 || volumeNumber > 2_147_483_647) notFound();
+  const withCounts = await getVolumeIssues(volumeNumber);
+  if (!withCounts.length) notFound();
 
   return (
     <main className="container page">

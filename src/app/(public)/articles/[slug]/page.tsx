@@ -1,11 +1,17 @@
 
 import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { cachePublications } from "@/lib/public-cache";
 import { journal } from "@/config/journal";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 21600;
+
+export function generateStaticParams() {
+  return [];
+}
 
 type ArticlePageProps = {
   params: Promise<{ slug: string }>;
@@ -25,14 +31,14 @@ function getKeywords(value: string) {
     .filter(Boolean);
 }
 
-function formatDate(value: Date | null) {
+function formatDate(value: string | null) {
   if (!value) return "Not specified";
 
   return new Intl.DateTimeFormat("en", {
     day: "numeric",
     month: "long",
     year: "numeric",
-  }).format(value);
+  }).format(new Date(value));
 }
 
 function getDoiUrl(doi: string) {
@@ -41,22 +47,26 @@ function getDoiUrl(doi: string) {
     : `https://doi.org/${doi}`;
 }
 
+const getPublishedArticle = cache(cachePublications("public-article-detail", async (slug: string) => {
+  const article = await prisma.article.findUnique({
+    where: { slug, status: "PUBLISHED" },
+    select: {
+      slug: true, title: true, type: true, authors: true, abstract: true,
+      keywords: true, volume: true, issue: true, year: true, publishedAt: true,
+      doi: true,
+    },
+  });
+  return article && { ...article, publishedAt: article.publishedAt?.toISOString() ?? null };
+}));
+
 export async function generateMetadata({
   params,
 }: ArticlePageProps): Promise<Metadata> {
   const { slug } = await params;
 
-  const article = await prisma.article.findUnique({
-    where: { slug },
-    select: {
-      title: true,
-      abstract: true,
-      status: true,
-      authors: true,
-    },
-  });
+  const article = await getPublishedArticle(slug);
 
-  if (!article || article.status !== "PUBLISHED") {
+  if (!article) {
     return { title: "Article | JPSTA" };
   }
 
@@ -72,11 +82,9 @@ export default async function ArticlePage({
 }: ArticlePageProps) {
   const { slug } = await params;
 
-  const article = await prisma.article.findUnique({
-    where: { slug },
-  });
+  const article = await getPublishedArticle(slug);
 
-  if (!article || article.status !== "PUBLISHED") {
+  if (!article) {
     notFound();
   }
 
